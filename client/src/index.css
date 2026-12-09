@@ -1,0 +1,169 @@
+@import "tailwindcss";
+
+/*
+ * Karteikasten: the app is a box of index cards on a white page.
+ * Colour roles:
+ *   - der / die / das  → the card's header line and the article text (only words use these)
+ *   - violet brand      → app identity: today's card, selected states, progress, activity
+ *   - signal yellow     → the one main action on each screen
+ *   - orange / yellow   → stat tints (streak, accuracy)
+ *   - right / wrong     → quiz feedback (always paired with ✓ / ✗ shapes)
+ */
+@theme {
+  --font-sans: "Fira Sans", ui-sans-serif, system-ui, sans-serif;
+
+  --color-page: #ffffff; /* page background */
+  --color-ground: #f1f3f5; /* pressed / hover tint */
+  --color-paper: #ffffff; /* cards */
+  --color-ink: #1e2227; /* text, selected states */
+  --color-ink-soft: #545c66; /* secondary text, ≥ 6:1 on white */
+  --color-rule: #c9d0d7; /* card edges, dividers */
+  --color-ruled: #c8d9ee; /* faint blue writing lines on a card */
+  --color-signal: #ffcc00; /* primary action */
+  --color-signal-deep: #e5b700;
+  --color-correct: #16803c;
+  --color-wrong: #c42b1c;
+
+  /* gender colours for articles */
+  --color-der: #1d4ed8;
+  --color-die: #be123c;
+  --color-das: #047857;
+
+  /* violet ramp for the activity strip (not a gender hue) */
+  --color-seq-0: #ebe7f6;
+  --color-seq-1: #c4b1f7;
+  --color-seq-2: #8b5cf6;
+  --color-seq-3: #5b21b6;
+
+  /*
+   * Brand colours. Hues chosen to stay clear of der-blue, die-red and das-green,
+   * so colour on a word still only ever means gender.
+   */
+  --color-brand: #6d28d9; /* violet: app identity, selected states (7:1 with white) */
+  --color-brand-deep: #4c1d95;
+  --color-brand-soft: #f1ebff;
+  --color-brand-mid: #c9b5fb;
+  --color-flame: #c2410c; /* orange: streak */
+  --color-flame-soft: #fff0e5;
+  --color-sun-soft: #fff6cc; /* yellow tint: accuracy */
+
+  --animate-rise: rise 180ms ease-out;
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  background: var(--color-page);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+@layer components {
+  /* A plain surface for anything that isn't a word (status, settings). */
+  .panel {
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: 8px;
+  }
+
+  /* A word's index card. The thick header line is the word's gender colour — only words get one. */
+  .karte {
+    --line: var(--color-ink);
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-top: 5px solid var(--line);
+    border-radius: 6px;
+  }
+  .karte-der {
+    --line: var(--color-der);
+  }
+  .karte-die {
+    --line: var(--color-die);
+  }
+  .karte-das {
+    --line: var(--color-das);
+  }
+
+  /* Faint ruled writing lines, spaced to the 2rem line-height of the text on them. */
+  .ruled {
+    line-height: 2rem;
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent calc(2rem - 1px),
+      var(--color-ruled) calc(2rem - 1px),
+      var(--color-ruled) 2rem
+    );
+  }
+
+  .btn-primary {
+    display: block;
+    width: 100%;
+    border-radius: 10px;
+    background: var(--color-signal);
+    color: var(--color-ink);
+    padding: 0.875rem 1rem;
+    text-align: center;
+    font-size: 1.125rem;
+    font-weight: 600;
+    box-shadow: inset 0 -3px 0 var(--color-signal-deep);
+  }
+  .btn-primary:active {
+    background: var(--color-signal-deep);
+    box-shadow: none;
+  }
+  .btn-primary:disabled {
+    opacity: 0.5;
+  }
+
+  .btn-quiet {
+    border-radius: 10px;
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    padding: 0.625rem 1rem;
+    font-weight: 500;
+  }
+  .btn-quiet:active {
+    background: var(--color-ground);
+  }
+
+  .field {
+    width: 100%;
+    border-radius: 8px;
+    border: 1px solid var(--color-rule);
+    background: var(--color-paper);
+    padding: 0.625rem 0.75rem;
+    font-size: 1rem;
+  }
+  .field::placeholder {
+    color: #7a828c;
+  }
+}

@@ -1,0 +1,35 @@
+# Render Blueprint: one free web service that serves the API and the built React app.
+# Data lives in Turso (hosted SQLite), because Render's free instances lose local files on every deploy.
+# Secrets marked `sync: false` are entered in the Render dashboard, never committed.
+services:
+  - type: web
+    name: wortschatz
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm run start:prod -w server
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: TRUST_PROXY
+        value: "1"
+      # Prisma still reads DATABASE_URL from schema.prisma; with TURSO_DATABASE_URL set the app uses Turso.
+      - key: DATABASE_URL
+        value: file:./unused.db
+      - key: TURSO_DATABASE_URL
+        sync: false
+      - key: TURSO_AUTH_TOKEN
+        sync: false
+      - key: APP_URL
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: UNSPLASH_ACCESS_KEY
+        sync: false

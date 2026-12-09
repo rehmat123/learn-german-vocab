@@ -1,0 +1,93 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             Int       @id @default(autoincrement())
+  username       String    @unique // lowercase, [a-z0-9._-]
+  passwordHash   String    // "" = legacy user, cannot log in until claimed
+  // Lowercase. Required by the register API; NULL only for accounts created before emails existed.
+  email          String?   @unique
+  newWordsPerDay Int       @default(5)
+  createdAt      DateTime  @default(now())
+  words          Word[]
+  sessions       Session[]
+  resetTokens    PasswordResetToken[]
+}
+
+model PasswordResetToken {
+  id        String    @id // SHA-256 hash of the token sent by email
+  userId    Int
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model Session {
+  id        String   @id // SHA-256 hash of the cookie token
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Word {
+  id             Int         @id @default(autoincrement())
+  userId         Int
+  user           User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  german         String
+  article        String?     // der | die | das | null for non-nouns
+  english        String
+  partOfSpeech   String      // noun | verb | adjective | other
+  level          String      @default("B1")
+  topic          String
+  sentenceDe     String
+  sentenceEn     String
+  imageQuery     String
+  imageUrl       String?
+  imageCredit    String?
+  imageCreditUrl String?
+  source         String      @default("seed") // seed | custom
+  createdAt      DateTime    @default(now())
+  progress       Progress?
+  reviews        ReviewLog[]
+  key            String      // "die Erfahrung" / "reparieren" – dedupe per user
+
+  @@unique([userId, key])
+  @@index([userId])
+}
+
+model Progress {
+  id             Int       @id @default(autoincrement())
+  wordId         Int       @unique
+  word           Word      @relation(fields: [wordId], references: [id], onDelete: Cascade)
+  introducedAt   DateTime  @default(now())
+  easeFactor     Float     @default(2.5)
+  intervalDays   Int       @default(0)
+  repetitions    Int       @default(0)
+  dueAt          DateTime
+  lastReviewedAt DateTime?
+  correctCount   Int       @default(0)
+  wrongCount     Int       @default(0)
+}
+
+model ReviewLog {
+  id         Int      @id @default(autoincrement())
+  wordId     Int
+  word       Word     @relation(fields: [wordId], references: [id], onDelete: Cascade)
+  reviewedAt DateTime @default(now())
+  quality    Int
+  quizType   String
+  correct    Boolean
+}
