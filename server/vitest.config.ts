@@ -10,6 +10,11 @@ export default defineConfig({
       NODE_ENV: "test",
       SMTP_HOST: "",
       MAIL_FROM: "",
+      BREVO_API_KEY: "",
+      // Never the live database: set (empty) here, so dotenv cannot fill them in from server/.env, because
+      // dotenv does not override variables that already exist. db.ts also refuses Turso when NODE_ENV=test.
+      TURSO_DATABASE_URL: "",
+      TURSO_AUTH_TOKEN: "",
       APP_URL: "http://localhost:5173",
     },
     globalSetup: ["./test/globalSetup.ts"],

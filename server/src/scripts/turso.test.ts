@@ -113,6 +113,18 @@ describe("copyLocal", () => {
   });
 });
 
+describe("live database protection", () => {
+  it("the test run never sees a Turso URL, whatever server/.env contains", () => {
+    expect(process.env.TURSO_DATABASE_URL ?? "").toBe("");
+  });
+
+  it("createPrismaClient refuses a hosted Turso database while NODE_ENV=test", () => {
+    expect(() =>
+      createPrismaClient({ TURSO_DATABASE_URL: "libsql://live.example.turso.io", NODE_ENV: "test" } as NodeJS.ProcessEnv),
+    ).toThrow("Refusing to use a hosted Turso database");
+  });
+});
+
 describe("createPrismaClient with TURSO_DATABASE_URL", () => {
   it("talks to the libSQL database through the driver adapter", async () => {
     const file = path.join(dir, "prisma.db");
