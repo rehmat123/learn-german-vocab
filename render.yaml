@@ -6,6 +6,9 @@ services:
     name: wortschatz
     runtime: node
     plan: free
+    # Same region as the Turso database (fra): every query crosses the Atlantic otherwise (~150 ms each).
+    # A service's region cannot be changed later; delete and re-create the service to move it.
+    region: frankfurt
     buildCommand: npm ci --include=dev && npm run build
     startCommand: npm run start:prod -w server
     healthCheckPath: /
