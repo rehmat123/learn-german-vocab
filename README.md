@@ -1,10 +1,40 @@
 # Wortschatz: German vocab trainer (B1)
 
-Learn German words with pictures and example sentences, and keep them with spaced repetition.
+Learn new German words through pictures, a few at a time, and keep them with spaced repetition.
 
-- **Learn:** new words each day (5 by default). Each card has a photo, the word with its article in a gender colour (der / die / das), the English meaning, and an example sentence with audio.
-- **Review:** multiple-choice quizzes (picture → German, German → English, fill the gap), scheduled with SM-2 so each word comes back just before you'd forget it.
-- **Remember:** your progress is stored in a local SQLite database at `server/prisma/dev.db`.
+## Why this app
+
+Learning German vocabulary from word lists is slow and easy to forget: *die Erfahrung = experience* is just two
+strings of letters, and after a week both are gone. Pictures stick much better. When you see a photo of a
+tree every time you meet *der Baum*, the word gets connected to an image instead of to another word, and the
+picture brings it back later. Memory research calls this the *picture superiority effect*: we remember images
+more easily than words.
+
+So Wortschatz was built around three ideas:
+
+1. **See it, don't translate it.** Every word comes with a photo, so you link *der Baum* to the tree itself.
+   In the quiz you often see only the picture and pick the German word.
+2. **Small daily steps.** Only 5 new words a day by default, so it fits into a coffee break and you actually
+   keep going.
+3. **Review at the right moment.** Words come back just before you would forget them (spaced repetition), so
+   time goes into the words you don't know yet, not into the ones you already do.
+
+It started as a personal tool for reaching B1, for a visual learner who wanted something calmer and more
+visual than flashcards with text only. It runs on phone and laptop.
+
+## How it works
+
+- **Learn:** new words each day. Each card has a photo, the word with its article in a gender colour
+  (der / die / das), the English meaning, and an example sentence with audio.
+- **Review:** multiple-choice quizzes (picture → German, German → English, fill the gap), scheduled with SM-2 so
+  each word comes back just before you'd forget it.
+- **Your own words:** add words you meet in daily life; pick a photo for each, or paste your own image.
+- **Your own account:** every user has their own words and progress, on any device.
+- **Ready for apps:** everything goes through a REST API (`/api/v1`, see [docs/api.md](docs/api.md)), so a
+  mobile app can be built on top of it later.
+
+Built with React + Vite (web app), Node.js + Express + Prisma (API), SQLite locally and Turso in production.
+Photos come from [Unsplash](https://unsplash.com).
 
 ## Setup
 
