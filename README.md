@@ -2,7 +2,7 @@
 
 Learn new German words through pictures, a few at a time, and keep them with spaced repetition.
 
-**Try it: [wortschatz-nzux.onrender.com](https://wortschatz-nzux.onrender.com)**. Create a free account and
+**Try it: [wortschatz-t062.onrender.com](https://wortschatz-t062.onrender.com)**. Create a free account and
 start with today's 5 words. It runs on a free server that sleeps when nobody uses it, so the first visit can
 take 30–60 seconds to load.
 
