@@ -1,0 +1,894 @@
+﻿diff --git a/client/src/App.tsx b/client/src/App.tsx
+index db34b46..93abc42 100644
+--- a/client/src/App.tsx
++++ b/client/src/App.tsx
+@@ -2,0 +3 @@ import BottomNav from "./components/BottomNav";
++import TopNav from "./components/TopNav";
+@@ -23 +24 @@ export default function App() {
+-    <div className="mx-auto flex min-h-dvh max-w-md flex-col">
++    <div className="flex min-h-dvh flex-col">
+@@ -25 +26,6 @@ export default function App() {
+-      <main className={`min-w-0 flex-1 px-4 pt-4 ${showNav ? "pb-24" : "pb-6"}`}>
++      {showNav && <TopNav />}
++      <main
++        className={`mx-auto w-full max-w-md min-w-0 flex-1 px-4 pt-4 md:max-w-3xl md:px-8 md:pt-6 lg:max-w-6xl lg:pt-8 ${
++          showNav ? "pb-24 lg:pb-12" : "pb-6"
++        }`}
++      >
+diff --git a/client/src/auth.tsx b/client/src/auth.tsx
+index 69ae123..adf9a93 100644
+--- a/client/src/auth.tsx
++++ b/client/src/auth.tsx
+@@ -49 +49 @@ export function RequireAuth() {
+-      <div className="space-y-4 pt-20 text-center">
++      <div className="space-y-4 pt-20 text-center md:mx-auto md:max-w-md">
+diff --git a/client/src/components/BottomNav.tsx b/client/src/components/BottomNav.tsx
+index d0594ce..e9ce666 100644
+--- a/client/src/components/BottomNav.tsx
++++ b/client/src/components/BottomNav.tsx
+@@ -4 +4,2 @@ import Icon, { type IconName } from "./Icon";
+-const items: { to: string; label: string; icon: IconName }[] = [
++// Shared with TopNav, so both navs always show the same places.
++export const NAV_ITEMS: { to: string; label: string; icon: IconName }[] = [
+@@ -13,3 +14,3 @@ export default function BottomNav() {
+-    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 border-t border-rule bg-paper pb-[env(safe-area-inset-bottom)]">
+-      <ul className="mx-auto flex max-w-md">
+-        {items.map((it) => (
++    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 border-t border-rule bg-paper pb-[env(safe-area-inset-bottom)] lg:hidden">
++      <ul className="mx-auto flex max-w-md md:max-w-3xl">
++        {NAV_ITEMS.map((it) => (
+diff --git a/client/src/components/ImagePicker.tsx b/client/src/components/ImagePicker.tsx
+index 2d50d5f..f98431f 100644
+--- a/client/src/components/ImagePicker.tsx
++++ b/client/src/components/ImagePicker.tsx
+@@ -61 +61 @@ export default function ImagePicker({ initialQuery, onPick }: { initialQuery: st
+-          <div className="grid grid-cols-2 gap-2">
++          <div className="grid grid-cols-2 gap-2 md:grid-cols-4 lg:grid-cols-2">
+diff --git a/client/src/components/QuizCard.tsx b/client/src/components/QuizCard.tsx
+index 42463ea..3ee9c98 100644
+--- a/client/src/components/QuizCard.tsx
++++ b/client/src/components/QuizCard.tsx
+@@ -72 +72 @@ export default function QuizCard({ question, mode, onDone }: Props) {
+-      return `${base} active:bg-ground ${choice === opt ? "border-brand border-2 bg-brand-soft" : "border-rule"}`;
++      return `${base} enabled:hover:bg-ground active:bg-ground ${choice === opt ? "border-brand border-2 bg-brand-soft" : "border-rule"}`;
+@@ -80,21 +80,23 @@ export default function QuizCard({ question, mode, onDone }: Props) {
+-    <div className="space-y-4">
+-      <h2 className="text-lg font-semibold">{TITLES[question.type]}</h2>
+-
+-      {question.type === "picture" && (
+-        <WordImage
+-          url={prompt.imageUrl}
+-          credit={prompt.imageCredit}
+-          creditUrl={prompt.imageCreditUrl}
+-          alt="The word to guess"
+-          className="aspect-[4/3] w-full"
+-        />
+-      )}
+-
+-      {question.type === "meaning" && prompt.german && (
+-        <div className="panel flex items-center justify-between gap-3 p-5">
+-          <p className="text-[2rem] leading-tight font-semibold tracking-tight">
+-            <OptionText text={prompt.german} />
+-          </p>
+-          <SpeakButton text={prompt.german} />
+-        </div>
+-      )}
++    // Desktop: the prompt (capped near the photo's native width) stays in view beside the options.
++    <div className="space-y-4 lg:grid lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-start lg:gap-8 lg:space-y-0">
++      <div className="space-y-4 lg:sticky lg:top-4">
++        <h2 className="text-lg font-semibold">{TITLES[question.type]}</h2>
++
++        {question.type === "picture" && (
++          <WordImage
++            url={prompt.imageUrl}
++            credit={prompt.imageCredit}
++            creditUrl={prompt.imageCreditUrl}
++            alt="The word to guess"
++            className="aspect-[4/3] w-full"
++          />
++        )}
++
++        {question.type === "meaning" && prompt.german && (
++          <div className="panel flex items-center justify-between gap-3 p-5">
++            <p className="text-[2rem] leading-tight font-semibold tracking-tight">
++              <OptionText text={prompt.german} />
++            </p>
++            <SpeakButton text={prompt.german} />
++          </div>
++        )}
+@@ -102,28 +104,6 @@ export default function QuizCard({ question, mode, onDone }: Props) {
+-      {question.type === "gap" && (
+-        <div className="panel px-5 pt-3 pb-4">
+-          <p className="ruled text-xl font-medium">{prompt.sentence}</p>
+-          <p className="mt-1 text-ink-soft italic">{prompt.sentenceEn}</p>
+-        </div>
+-      )}
+-
+-      <div className="grid gap-2">
+-        {question.options.map((opt, i) => (
+-          <button key={opt} type="button" className={optionClass(opt)} onClick={() => answer(opt)} disabled={!!choice}>
+-            <span className="hidden w-5 shrink-0 text-sm text-ink-soft tabular-nums sm:inline" aria-hidden>
+-              {i + 1}
+-            </span>
+-            <span className="min-w-0 flex-1">{question.type === "meaning" ? opt : <OptionText text={opt} />}</span>
+-            {result && isCorrect(opt) && (
+-              <>
+-                <Icon name="check" className="shrink-0 text-correct" />
+-                <span className="sr-only">(correct answer)</span>
+-              </>
+-            )}
+-            {result && !isCorrect(opt) && opt === choice && (
+-              <>
+-                <Icon name="cross" className="shrink-0 text-wrong" />
+-                <span className="sr-only">(your answer)</span>
+-              </>
+-            )}
+-          </button>
+-        ))}
++        {question.type === "gap" && (
++          <div className="panel px-5 pt-3 pb-4">
++            <p className="ruled text-xl font-medium">{prompt.sentence}</p>
++            <p className="mt-1 text-ink-soft italic">{prompt.sentenceEn}</p>
++          </div>
++        )}
+@@ -132,16 +112,23 @@ export default function QuizCard({ question, mode, onDone }: Props) {
+-      {error && <p className="text-wrong">Your answer wasn't saved ({error}). Pick it again to retry.</p>}
+-
+-      {result && (
+-        <div
+-          className={`karte ${result.correct ? "karte-correct" : "karte-wrong"} animate-rise space-y-4 p-5`}
+-          role="status"
+-        >
+-          <p className={`flex items-center gap-2 text-lg font-semibold ${result.correct ? "text-correct" : "text-wrong"}`}>
+-            <Icon name={result.correct ? "check" : "cross"} />
+-            {result.correct ? "Richtig!" : "Not quite"}
+-          </p>
+-          {!result.correct && (
+-            <p className="-mt-2">
+-              The answer is <strong>{result.correctAnswer}</strong>.
+-            </p>
+-          )}
++      <div className="space-y-4">
++        <div className="grid gap-2">
++          {question.options.map((opt, i) => (
++            <button key={opt} type="button" className={optionClass(opt)} onClick={() => answer(opt)} disabled={!!choice}>
++              <span className="hidden w-5 shrink-0 text-sm text-ink-soft tabular-nums sm:inline" aria-hidden>
++                {i + 1}
++              </span>
++              <span className="min-w-0 flex-1">{question.type === "meaning" ? opt : <OptionText text={opt} />}</span>
++              {result && isCorrect(opt) && (
++                <>
++                  <Icon name="check" className="shrink-0 text-correct" />
++                  <span className="sr-only">(correct answer)</span>
++                </>
++              )}
++              {result && !isCorrect(opt) && opt === choice && (
++                <>
++                  <Icon name="cross" className="shrink-0 text-wrong" />
++                  <span className="sr-only">(your answer)</span>
++                </>
++              )}
++            </button>
++          ))}
++        </div>
+@@ -149,7 +136,14 @@ export default function QuizCard({ question, mode, onDone }: Props) {
+-          <div className="flex items-center gap-3">
+-            {result.word.imageUrl && question.type !== "picture" && (
+-              <img src={result.word.imageUrl} alt="" className="h-16 w-16 shrink-0 rounded-md object-cover" />
+-            )}
+-            <div className="min-w-0 flex-1">
+-              <p className="text-2xl font-semibold [overflow-wrap:anywhere]">
+-                <WordText german={result.word.german} article={result.word.article} />
++        {error && <p className="text-wrong">Your answer wasn't saved ({error}). Pick it again to retry.</p>}
++
++        {result && (
++          <div
++            className={`karte ${result.correct ? "karte-correct" : "karte-wrong"} animate-rise space-y-4 p-5`}
++            role="status"
++          >
++            <p className={`flex items-center gap-2 text-lg font-semibold ${result.correct ? "text-correct" : "text-wrong"}`}>
++              <Icon name={result.correct ? "check" : "cross"} />
++              {result.correct ? "Richtig!" : "Not quite"}
++            </p>
++            {!result.correct && (
++              <p className="-mt-2">
++                The answer is <strong>{result.correctAnswer}</strong>.
+@@ -157 +151,13 @@ export default function QuizCard({ question, mode, onDone }: Props) {
+-              <p className="text-ink-soft">{result.word.english}</p>
++            )}
++
++            <div className="flex items-center gap-3">
++              {result.word.imageUrl && question.type !== "picture" && (
++                <img src={result.word.imageUrl} alt="" className="h-16 w-16 shrink-0 rounded-md object-cover" />
++              )}
++              <div className="min-w-0 flex-1">
++                <p className="text-2xl font-semibold [overflow-wrap:anywhere]">
++                  <WordText german={result.word.german} article={result.word.article} />
++                </p>
++                <p className="text-ink-soft">{result.word.english}</p>
++              </div>
++              <SpeakButton text={result.word.display} label="Hear word" small />
+@@ -159,2 +164,0 @@ export default function QuizCard({ question, mode, onDone }: Props) {
+-            <SpeakButton text={result.word.display} label="Hear word" small />
+-          </div>
+@@ -162,4 +166,6 @@ export default function QuizCard({ question, mode, onDone }: Props) {
+-          <div className="flex items-start gap-3 border-t border-rule pt-3">
+-            <div className="flex-1">
+-              <p className="ruled">{result.word.sentenceDe}</p>
+-              <p className="text-ink-soft italic">{result.word.sentenceEn}</p>
++            <div className="flex items-start gap-3 border-t border-rule pt-3">
++              <div className="flex-1">
++                <p className="ruled">{result.word.sentenceDe}</p>
++                <p className="text-ink-soft italic">{result.word.sentenceEn}</p>
++              </div>
++              <SpeakButton text={result.word.sentenceDe} label="Hear sentence" small />
+@@ -167,2 +172,0 @@ export default function QuizCard({ question, mode, onDone }: Props) {
+-            <SpeakButton text={result.word.sentenceDe} label="Hear sentence" small />
+-          </div>
+@@ -170,8 +174,9 @@ export default function QuizCard({ question, mode, onDone }: Props) {
+-          {mode === "review" && result.nextDue && (
+-            <p className="text-sm text-ink-soft">You'll see this word again {formatDue(result.nextDue)}.</p>
+-          )}
+-          <button type="button" autoFocus onClick={() => onDone(result.correct)} className="btn-primary">
+-            Weiter
+-          </button>
+-        </div>
+-      )}
++            {mode === "review" && result.nextDue && (
++              <p className="text-sm text-ink-soft">You'll see this word again {formatDue(result.nextDue)}.</p>
++            )}
++            <button type="button" autoFocus onClick={() => onDone(result.correct)} className="btn-primary">
++              Weiter
++            </button>
++          </div>
++        )}
++      </div>
+diff --git a/client/src/components/WordCard.tsx b/client/src/components/WordCard.tsx
+index 746a49e..fe0c112 100644
+--- a/client/src/components/WordCard.tsx
++++ b/client/src/components/WordCard.tsx
+@@ -9 +9,3 @@ export default function WordCard({ word }: { word: Word }) {
+-    <article className={`${karte(word.article)} overflow-hidden`}>
++    // Desktop: picture beside the text. The column is capped near the photo's 400px native width,
++    // and the picture keeps 4:3 at the top so a portrait photo can't stretch the card.
++    <article className={`${karte(word.article)} overflow-hidden lg:grid lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]`}>
+@@ -16 +18 @@ export default function WordCard({ word }: { word: Word }) {
+-        className="aspect-[4/3] w-full rounded-none"
++        className="aspect-[4/3] w-full rounded-none lg:self-start"
+@@ -18 +20 @@ export default function WordCard({ word }: { word: Word }) {
+-      <div className="space-y-4 px-5 pt-4 pb-5">
++      <div className="space-y-4 px-5 pt-4 pb-5 lg:p-8">
+diff --git a/client/src/index.css b/client/src/index.css
+index 0066e9c..2c6f759 100644
+--- a/client/src/index.css
++++ b/client/src/index.css
+@@ -176,0 +177,10 @@ body {
++
++  /* mouse only: touch screens keep the :active styles */
++  @media (hover: hover) {
++    .btn-primary:not(:disabled):hover {
++      background: var(--color-signal-deep);
++    }
++    .btn-quiet:not(:disabled):hover {
++      background: var(--color-ground);
++    }
++  }
+diff --git a/client/src/pages/AddWord.tsx b/client/src/pages/AddWord.tsx
+index 6f5373a..c8f0b3a 100644
+--- a/client/src/pages/AddWord.tsx
++++ b/client/src/pages/AddWord.tsx
+@@ -140,26 +140,37 @@ export default function AddWord() {
+-      <div className="grid grid-cols-[1fr_2fr] gap-3">
+-        <Field label="Type">
+-          <select className={input} value={form.partOfSpeech} onChange={(e) => set("partOfSpeech", e.target.value as Form["partOfSpeech"])}>
+-            <option value="noun">noun</option>
+-            <option value="verb">verb</option>
+-            <option value="adjective">adjective</option>
+-            <option value="other">other</option>
+-          </select>
+-        </Field>
+-        {form.partOfSpeech === "noun" ? (
+-          <Field label="Article">
+-            <div className="flex gap-1.5">
+-              {(["der", "die", "das"] as const).map((a) => (
+-                <button
+-                  key={a}
+-                  type="button"
+-                  onClick={() => set("article", a as Article)}
+-                  aria-pressed={form.article === a}
+-                  className={`flex-1 rounded-lg border py-2.5 font-semibold ${
+-                    form.article === a ? `${ARTICLE_BG[a]} border-transparent text-white` : `${ARTICLE_TEXT[a]} border-rule bg-paper`
+-                  }`}
+-                >
+-                  {a}
+-                </button>
+-              ))}
+-            </div>
++      {/* desktop: fields on the left, picture and picker on the right */}
++      <div className="space-y-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-8 lg:space-y-0">
++        <div className="space-y-4">
++          <div className="grid grid-cols-[1fr_2fr] gap-3">
++            <Field label="Type">
++              <select className={input} value={form.partOfSpeech} onChange={(e) => set("partOfSpeech", e.target.value as Form["partOfSpeech"])}>
++                <option value="noun">noun</option>
++                <option value="verb">verb</option>
++                <option value="adjective">adjective</option>
++                <option value="other">other</option>
++              </select>
++            </Field>
++            {form.partOfSpeech === "noun" ? (
++              <Field label="Article">
++                <div className="flex gap-1.5">
++                  {(["der", "die", "das"] as const).map((a) => (
++                    <button
++                      key={a}
++                      type="button"
++                      onClick={() => set("article", a as Article)}
++                      aria-pressed={form.article === a}
++                      className={`flex-1 rounded-lg border py-2.5 font-semibold ${
++                        form.article === a ? `${ARTICLE_BG[a]} border-transparent text-white` : `${ARTICLE_TEXT[a]} border-rule bg-paper`
++                      }`}
++                    >
++                      {a}
++                    </button>
++                  ))}
++                </div>
++              </Field>
++            ) : (
++              <div />
++            )}
++          </div>
++
++          <Field label="German word">
++            <input className={input} value={form.german} onChange={(e) => set("german", e.target.value)} required placeholder="z.B. Erfahrung" autoCapitalize="none" />
+@@ -167,41 +178,13 @@ export default function AddWord() {
+-        ) : (
+-          <div />
+-        )}
+-      </div>
+-
+-      <Field label="German word">
+-        <input className={input} value={form.german} onChange={(e) => set("german", e.target.value)} required placeholder="z.B. Erfahrung" autoCapitalize="none" />
+-      </Field>
+-      <Field label="English meaning">
+-        <input className={input} value={form.english} onChange={(e) => set("english", e.target.value)} required placeholder="e.g. experience" />
+-      </Field>
+-      <Field label="Example sentence (German)">
+-        <textarea className={input} rows={2} value={form.sentenceDe} onChange={(e) => set("sentenceDe", e.target.value)} required />
+-      </Field>
+-      <Field label="Sentence translation (English)">
+-        <textarea className={input} rows={2} value={form.sentenceEn} onChange={(e) => set("sentenceEn", e.target.value)} required />
+-      </Field>
+-      <Field label="Topic">
+-        <input className={input} value={form.topic} onChange={(e) => set("topic", e.target.value)} />
+-      </Field>
+-
+-      <div className="space-y-2">
+-        <span className="text-sm font-medium">Picture</span>
+-        {image && (
+-          <WordImage url={image.url} credit={image.credit} creditUrl={image.creditUrl} alt="Chosen picture" className="aspect-[4/3] w-full" />
+-        )}
+-        {showPicker ? (
+-          <ImagePicker
+-            initialQuery={existing.data?.imageQuery ?? form.english}
+-            onPick={(img) => {
+-              setNotice(null);
+-              setImage(img);
+-              setShowPicker(false);
+-            }}
+-          />
+-        ) : (
+-          <button type="button" onClick={() => setShowPicker(true)} className="btn-quiet w-full">
+-            {image ? "Change picture" : "Choose a picture"}
+-          </button>
+-        )}
+-      </div>
++          <Field label="English meaning">
++            <input className={input} value={form.english} onChange={(e) => set("english", e.target.value)} required placeholder="e.g. experience" />
++          </Field>
++          <Field label="Example sentence (German)">
++            <textarea className={input} rows={2} value={form.sentenceDe} onChange={(e) => set("sentenceDe", e.target.value)} required />
++          </Field>
++          <Field label="Sentence translation (English)">
++            <textarea className={input} rows={2} value={form.sentenceEn} onChange={(e) => set("sentenceEn", e.target.value)} required />
++          </Field>
++          <Field label="Topic">
++            <input className={input} value={form.topic} onChange={(e) => set("topic", e.target.value)} />
++          </Field>
++        </div>
+@@ -209,7 +192,20 @@ export default function AddWord() {
+-      <div aria-live="polite">
+-        {error && (
+-          <p className="rounded-md border border-wrong/40 bg-paper px-4 py-3 font-medium text-wrong">Couldn't save the word: {error}</p>
+-        )}
+-        {notice && !error && (
+-          <p className="flex items-center gap-2 rounded-md border border-correct/40 bg-paper px-4 py-3 font-medium text-correct"><Icon name="check" size={20} />{notice}</p>
+-        )}
++        <div className="space-y-2">
++          <span className="text-sm font-medium">Picture</span>
++          {image && (
++            <WordImage url={image.url} credit={image.credit} creditUrl={image.creditUrl} alt="Chosen picture" className="aspect-[4/3] w-full" />
++          )}
++          {showPicker ? (
++            <ImagePicker
++              initialQuery={existing.data?.imageQuery ?? form.english}
++              onPick={(img) => {
++                setNotice(null);
++                setImage(img);
++                setShowPicker(false);
++              }}
++            />
++          ) : (
++            <button type="button" onClick={() => setShowPicker(true)} className="btn-quiet w-full">
++              {image ? "Change picture" : "Choose a picture"}
++            </button>
++          )}
++        </div>
+@@ -218,15 +214,8 @@ export default function AddWord() {
+-      <button
+-        type="submit"
+-        disabled={saving || (form.partOfSpeech === "noun" && !form.article)}
+-        className="btn-primary"
+-      >
+-        {saving ? "Saving…" : editing ? "Save changes" : "Add word"}
+-      </button>
+-      {form.partOfSpeech === "noun" && !form.article && <p className="-mt-2 text-center text-sm text-ink-soft">Pick der, die or das to add a noun.</p>}
+-
+-      {editing && existing.data && (
+-        <div className="flex gap-3 pt-2">
+-          {existing.data.progress && (
+-            <button type="button" onClick={() => reset(existing.data!)} className="btn-quiet flex-1 text-sm">
+-              Re-learn from scratch
+-            </button>
++      {/* save area: under the left column on desktop (half width minus half the gap) */}
++      <div className="space-y-4 lg:w-[calc(50%-1rem)]">
++        <div aria-live="polite">
++          {error && (
++            <p className="rounded-md border border-wrong/40 bg-paper px-4 py-3 font-medium text-wrong">Couldn't save the word: {error}</p>
++          )}
++          {notice && !error && (
++            <p className="flex items-center gap-2 rounded-md border border-correct/40 bg-paper px-4 py-3 font-medium text-correct"><Icon name="check" size={20} />{notice}</p>
+@@ -234,3 +222,0 @@ export default function AddWord() {
+-          <button type="button" onClick={() => remove(existing.data!)} className="btn-quiet flex-1 text-sm text-wrong">
+-            Delete word
+-          </button>
+@@ -238 +224,23 @@ export default function AddWord() {
+-      )}
++
++        <button
++          type="submit"
++          disabled={saving || (form.partOfSpeech === "noun" && !form.article)}
++          className="btn-primary"
++        >
++          {saving ? "Saving…" : editing ? "Save changes" : "Add word"}
++        </button>
++        {form.partOfSpeech === "noun" && !form.article && <p className="-mt-2 text-center text-sm text-ink-soft">Pick der, die or das to add a noun.</p>}
++
++        {editing && existing.data && (
++          <div className="flex gap-3 pt-2">
++            {existing.data.progress && (
++              <button type="button" onClick={() => reset(existing.data!)} className="btn-quiet flex-1 text-sm">
++                Re-learn from scratch
++              </button>
++            )}
++            <button type="button" onClick={() => remove(existing.data!)} className="btn-quiet flex-1 text-sm text-wrong">
++              Delete word
++            </button>
++          </div>
++        )}
++      </div>
+diff --git a/client/src/pages/ForgotPassword.tsx b/client/src/pages/ForgotPassword.tsx
+index 7745212..a669aec 100644
+--- a/client/src/pages/ForgotPassword.tsx
++++ b/client/src/pages/ForgotPassword.tsx
+@@ -28 +28 @@ export default function ForgotPassword() {
+-    <form onSubmit={submit} className="space-y-4">
++    <form onSubmit={submit} className="space-y-4 md:mx-auto md:max-w-md md:pt-8">
+diff --git a/client/src/pages/Home.tsx b/client/src/pages/Home.tsx
+index 3bc7031..04e8982 100644
+--- a/client/src/pages/Home.tsx
++++ b/client/src/pages/Home.tsx
+@@ -41 +41 @@ export default function Home() {
+-      <div className="space-y-4 pt-20 text-center">
++      <div className="space-y-4 pt-20 text-center md:mx-auto md:max-w-md">
+@@ -62,7 +62,8 @@ export default function Home() {
+-    <div className="space-y-6">
+-      <header className="pt-2">
+-        <h1 className="text-[2rem] leading-tight font-bold tracking-tight">Hallo!</h1>
+-        <p className="text-ink-soft">
+-          {new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}
+-        </p>
+-      </header>
++    <div className="space-y-6 lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start lg:gap-x-10 lg:space-y-0">
++      <div className="space-y-6">
++        <header className="pt-2">
++          <h1 className="text-[2rem] leading-tight font-bold tracking-tight">Hallo!</h1>
++          <p className="text-ink-soft">
++            {new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}
++          </p>
++        </header>
+@@ -70,8 +71,8 @@ export default function Home() {
+-      {me.data && me.data.email === null && (
+-        <p className="rounded-md bg-sun-soft px-4 py-3 text-sm">
+-          Add an email so you can reset your password if you forget it.{" "}
+-          <Link to="/settings" className="font-medium underline underline-offset-4">
+-            Add it in Settings
+-          </Link>
+-        </p>
+-      )}
++        {me.data && me.data.email === null && (
++          <p className="rounded-md bg-sun-soft px-4 py-3 text-sm">
++            Add an email so you can reset your password if you forget it.{" "}
++            <Link to="/settings" className="font-medium underline underline-offset-4">
++              Add it in Settings
++            </Link>
++          </p>
++        )}
+@@ -79,5 +80,5 @@ export default function Home() {
+-      {hasWork ? (
+-        <section aria-label="Today's session" className="relative" style={{ paddingTop: behind * 6 }}>
+-          {/* the pile: same width as the top card, each one peeking out a little higher and narrower */}
+-          {behind >= 2 && <div aria-hidden className="absolute inset-x-5 top-0 h-12 rounded-2xl bg-brand-soft" />}
+-          {behind >= 1 && <div aria-hidden className="absolute inset-x-2.5 h-12 rounded-2xl bg-brand-mid" style={{ top: (behind - 1) * 6 }} />}
++        {hasWork ? (
++          <section aria-label="Today's session" className="relative" style={{ paddingTop: behind * 6 }}>
++            {/* the pile: same width as the top card, each one peeking out a little higher and narrower */}
++            {behind >= 2 && <div aria-hidden className="absolute inset-x-5 top-0 h-12 rounded-2xl bg-brand-soft" />}
++            {behind >= 1 && <div aria-hidden className="absolute inset-x-2.5 h-12 rounded-2xl bg-brand-mid" style={{ top: (behind - 1) * 6 }} />}
+@@ -85,10 +86,14 @@ export default function Home() {
+-          <div className="relative space-y-5 rounded-2xl bg-brand p-5 text-white [&_:focus-visible]:outline-white">
+-            <div>
+-              <p className="text-[1.75rem] leading-tight font-semibold">
+-                {s.dueNow > 0 && plural(s.dueNow, "review", "reviews")}
+-                {s.dueNow > 0 && s.newRemaining > 0 && <br />}
+-                {s.newRemaining > 0 && plural(s.newRemaining, "new word", "new words")}
+-              </p>
+-              <p className="pt-1.5 text-white/80">
+-                {s.dueNow > 0 ? "Reviews first, then the new words with pictures." : "Look at each picture, then a quick check."}
+-              </p>
++            <div className="relative space-y-5 rounded-2xl bg-brand p-5 text-white [&_:focus-visible]:outline-white">
++              <div>
++                <p className="text-[1.75rem] leading-tight font-semibold">
++                  {s.dueNow > 0 && plural(s.dueNow, "review", "reviews")}
++                  {s.dueNow > 0 && s.newRemaining > 0 && <br />}
++                  {s.newRemaining > 0 && plural(s.newRemaining, "new word", "new words")}
++                </p>
++                <p className="pt-1.5 text-white/80">
++                  {s.dueNow > 0 ? "Reviews first, then the new words with pictures." : "Look at each picture, then a quick check."}
++                </p>
++              </div>
++              <Link to="/session" className="btn-primary">
++                Start session
++              </Link>
+@@ -96,16 +101,20 @@ export default function Home() {
+-            <Link to="/session" className="btn-primary">
+-              Start session
+-            </Link>
+-          </div>
+-        </section>
+-      ) : (
+-        <section aria-label="Today's session" className="flex gap-4 rounded-2xl bg-brand p-5 text-white [&_:focus-visible]:outline-white">
+-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-signal text-ink">
+-            <Icon name="check" size={22} />
+-          </span>
+-          <div className="min-w-0 space-y-1">
+-            <p className="text-xl leading-tight font-semibold">Done for today</p>
+-            {today && today.reviews + today.learned > 0 && (
+-              <p>
+-                You did {plural(today.reviews, "review", "reviews")}
+-                {today.learned > 0 && ` and learned ${plural(today.learned, "new word", "new words")}`}.
++          </section>
++        ) : (
++          <section aria-label="Today's session" className="flex gap-4 rounded-2xl bg-brand p-5 text-white [&_:focus-visible]:outline-white">
++            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-signal text-ink">
++              <Icon name="check" size={22} />
++            </span>
++            <div className="min-w-0 space-y-1">
++              <p className="text-xl leading-tight font-semibold">Done for today</p>
++              {today && today.reviews + today.learned > 0 && (
++                <p>
++                  You did {plural(today.reviews, "review", "reviews")}
++                  {today.learned > 0 && ` and learned ${plural(today.learned, "new word", "new words")}`}.
++                </p>
++              )}
++              <p className="text-white/80">
++                {s.dueToday > 0
++                  ? `${plural(s.dueToday, "review comes", "reviews come")} due in the next 24 hours.`
++                  : allLearned
++                    ? "You've learned every word in your list. Add your own words to keep going."
++                    : "Your next reviews and new words are ready tomorrow."}
+@@ -113,17 +122,10 @@ export default function Home() {
+-            )}
+-            <p className="text-white/80">
+-              {s.dueToday > 0
+-                ? `${plural(s.dueToday, "review comes", "reviews come")} due in the next 24 hours.`
+-                : allLearned
+-                  ? "You've learned every word in your list. Add your own words to keep going."
+-                  : "Your next reviews and new words are ready tomorrow."}
+-            </p>
+-            <Link
+-              to={allLearned ? "/words/new" : "/words"}
+-              className="inline-block pt-2 font-medium underline decoration-signal decoration-2 underline-offset-4"
+-            >
+-              {allLearned ? "Add a word" : "Look through your words"}
+-            </Link>
+-          </div>
+-        </section>
+-      )}
++              <Link
++                to={allLearned ? "/words/new" : "/words"}
++                className="inline-block pt-2 font-medium underline decoration-signal decoration-2 underline-offset-4"
++              >
++                {allLearned ? "Add a word" : "Look through your words"}
++              </Link>
++            </div>
++          </section>
++        )}
++      </div>
+@@ -131,5 +133,7 @@ export default function Home() {
+-      <dl className="grid grid-cols-3 gap-2.5">
+-        <Stat tone="flame" label="Streak" value={s.streak} hint={s.streak === 1 ? "day" : "days"} />
+-        <Stat tone="brand" label="Learned" value={s.learned} hint={`/ ${s.totalWords}`} />
+-        <Stat tone="sun" label="Accuracy" value={s.accuracy === null ? "–" : `${Math.round(s.accuracy * 100)}%`} />
+-      </dl>
++      {/* stats and activity: right column on desktop */}
++      <div className="space-y-6">
++        <dl className="grid grid-cols-3 gap-2.5">
++          <Stat tone="flame" label="Streak" value={s.streak} hint={s.streak === 1 ? "day" : "days"} />
++          <Stat tone="brand" label="Learned" value={s.learned} hint={`/ ${s.totalWords}`} />
++          <Stat tone="sun" label="Accuracy" value={s.accuracy === null ? "–" : `${Math.round(s.accuracy * 100)}%`} />
++        </dl>
+@@ -137 +141,2 @@ export default function Home() {
+-      <ActivityStrip history={s.history} />
++        <ActivityStrip history={s.history} />
++      </div>
+diff --git a/client/src/pages/Login.tsx b/client/src/pages/Login.tsx
+index c3e372c..45e5897 100644
+--- a/client/src/pages/Login.tsx
++++ b/client/src/pages/Login.tsx
+@@ -35 +35 @@ export default function Login() {
+-    <form onSubmit={submit} className="space-y-4">
++    <form onSubmit={submit} className="space-y-4 md:mx-auto md:max-w-md md:pt-8">
+diff --git a/client/src/pages/Register.tsx b/client/src/pages/Register.tsx
+index 006abd2..0dd5183 100644
+--- a/client/src/pages/Register.tsx
++++ b/client/src/pages/Register.tsx
+@@ -31 +31 @@ export default function Register() {
+-    <form onSubmit={submit} className="space-y-4">
++    <form onSubmit={submit} className="space-y-4 md:mx-auto md:max-w-md md:pt-8">
+diff --git a/client/src/pages/ResetPassword.tsx b/client/src/pages/ResetPassword.tsx
+index 81ed69a..6426760 100644
+--- a/client/src/pages/ResetPassword.tsx
++++ b/client/src/pages/ResetPassword.tsx
+@@ -38 +38 @@ export default function ResetPassword() {
+-    <form onSubmit={submit} className="space-y-4">
++    <form onSubmit={submit} className="space-y-4 md:mx-auto md:max-w-md md:pt-8">
+diff --git a/client/src/pages/Session.tsx b/client/src/pages/Session.tsx
+index f45f26b..0117c85 100644
+--- a/client/src/pages/Session.tsx
++++ b/client/src/pages/Session.tsx
+@@ -133 +133 @@ export default function Session() {
+-      <div className="space-y-4 pt-16 text-center">
++      <div className="space-y-4 pt-16 text-center md:mx-auto md:max-w-md">
+@@ -150 +150 @@ export default function Session() {
+-      <div className="space-y-4 pt-16">
++      <div className="space-y-4 pt-16 md:mx-auto md:max-w-xl lg:max-w-3xl">
+@@ -153 +153 @@ export default function Session() {
+-        <Link to="/" className="btn-primary">
++        <Link to="/" className="btn-primary md:inline-block md:w-auto md:px-12">
+@@ -164 +164 @@ export default function Session() {
+-      <div>
++      <div className="md:mx-auto md:max-w-xl lg:max-w-5xl">
+@@ -181 +181 @@ export default function Session() {
+-      <div>
++      <div className="md:mx-auto md:max-w-xl lg:max-w-5xl">
+@@ -187 +187 @@ export default function Session() {
+-        <button type="button" onClick={gotIt} disabled={busy} className="btn-primary mt-5">
++        <button type="button" onClick={gotIt} disabled={busy} className="btn-primary mt-5 lg:ml-auto lg:w-80">
+@@ -198 +198 @@ export default function Session() {
+-    <div className="space-y-6 pt-6">
++    <div className="space-y-6 pt-6 md:mx-auto md:max-w-xl lg:max-w-3xl">
+@@ -226 +226 @@ export default function Session() {
+-          <ul className="grid grid-cols-2 gap-2">
++          <ul className="grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-5">
+@@ -240 +240,2 @@ export default function Session() {
+-      <Link to="/" className="btn-primary">
++      {/* left-aligned on wider screens, in line with the heading and tiles */}
++      <Link to="/" className="btn-primary md:inline-block md:w-auto md:px-12">
+diff --git a/client/src/pages/Settings.tsx b/client/src/pages/Settings.tsx
+index f36382d..c726ad5 100644
+--- a/client/src/pages/Settings.tsx
++++ b/client/src/pages/Settings.tsx
+@@ -230,2 +230,2 @@ export default function Settings() {
+-    <div className="space-y-6">
+-      <h1 className="pt-2 text-[2rem] leading-tight font-bold tracking-tight">Settings</h1>
++    <div className="space-y-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6 lg:space-y-0">
++      <h1 className="pt-2 text-[2rem] leading-tight font-bold tracking-tight lg:col-span-2">Settings</h1>
+@@ -233,32 +233,34 @@ export default function Settings() {
+-      <section className="panel space-y-3 p-5" aria-labelledby="per-day">
+-        <h2 id="per-day" className="text-lg font-semibold">
+-          New words per day
+-        </h2>
+-        <p className="text-ink-soft">
+-          Fewer new words keeps your daily reviews short. Each new word comes back about 5–6 times over the next month.
+-        </p>
+-        <div className="flex gap-2" role="group" aria-labelledby="per-day">
+-          {OPTIONS.map((n) => (
+-            <button
+-              key={n}
+-              type="button"
+-              aria-pressed={perDay === n}
+-              onClick={() => choose(n)}
+-              className={`flex-1 rounded-lg border py-3 font-semibold tabular-nums ${
+-                perDay === n ? "border-brand bg-brand text-white" : "border-rule bg-paper active:bg-ground"
+-              }`}
+-            >
+-              {n}
+-            </button>
+-          ))}
+-        </div>
+-        <p className="min-h-6 text-sm" aria-live="polite">
+-          {status === "saving" && <span className="text-ink-soft">Saving…</span>}
+-          {status === "saved" && (
+-            <span className="inline-flex items-center gap-1 text-correct">
+-              <Icon name="check" size={16} /> Saved
+-            </span>
+-          )}
+-          {status === "error" && <span className="text-wrong">Couldn't save. Check the server is running and try again.</span>}
+-        </p>
+-      </section>
++      {/* learning settings: left column on desktop, Account on the right */}
++      <div className="space-y-6">
++        <section className="panel space-y-3 p-5" aria-labelledby="per-day">
++          <h2 id="per-day" className="text-lg font-semibold">
++            New words per day
++          </h2>
++          <p className="text-ink-soft">
++            Fewer new words keeps your daily reviews short. Each new word comes back about 5–6 times over the next month.
++          </p>
++          <div className="flex gap-2" role="group" aria-labelledby="per-day">
++            {OPTIONS.map((n) => (
++              <button
++                key={n}
++                type="button"
++                aria-pressed={perDay === n}
++                onClick={() => choose(n)}
++                className={`flex-1 rounded-lg border py-3 font-semibold tabular-nums ${
++                  perDay === n ? "border-brand bg-brand text-white" : "border-rule bg-paper active:bg-ground"
++                }`}
++              >
++                {n}
++              </button>
++            ))}
++          </div>
++          <p className="min-h-6 text-sm" aria-live="polite">
++            {status === "saving" && <span className="text-ink-soft">Saving…</span>}
++            {status === "saved" && (
++              <span className="inline-flex items-center gap-1 text-correct">
++                <Icon name="check" size={16} /> Saved
++              </span>
++            )}
++            {status === "error" && <span className="text-wrong">Couldn't save. Check the server is running and try again.</span>}
++          </p>
++        </section>
+@@ -266,22 +268,23 @@ export default function Settings() {
+-      <section className="panel space-y-3 p-5" aria-labelledby="audio">
+-        <h2 id="audio" className="text-lg font-semibold">
+-          Pronunciation
+-        </h2>
+-        {speechSupported ? (
+-          <>
+-            <p className="text-ink-soft">Audio uses your device's built-in German voice.</p>
+-            <button
+-              type="button"
+-              onClick={() => speak("Guten Tag! Ich lerne jeden Tag neue Wörter.")}
+-              className="inline-flex items-center gap-2 rounded-[10px] bg-brand-soft px-4 py-2.5 font-medium text-brand active:bg-brand-mid"
+-            >
+-              <Icon name="speaker" size={20} /> Play a sample
+-            </button>
+-            <p className="text-sm text-ink-soft">
+-              No sound, or the wrong accent? Install a German voice in your phone's or computer's text-to-speech settings.
+-            </p>
+-          </>
+-        ) : (
+-          <p className="text-ink-soft">This browser can't read words aloud. Try Chrome, Edge or Safari.</p>
+-        )}
+-      </section>
++        <section className="panel space-y-3 p-5" aria-labelledby="audio">
++          <h2 id="audio" className="text-lg font-semibold">
++            Pronunciation
++          </h2>
++          {speechSupported ? (
++            <>
++              <p className="text-ink-soft">Audio uses your device's built-in German voice.</p>
++              <button
++                type="button"
++                onClick={() => speak("Guten Tag! Ich lerne jeden Tag neue Wörter.")}
++                className="inline-flex items-center gap-2 rounded-[10px] bg-brand-soft px-4 py-2.5 font-medium text-brand active:bg-brand-mid"
++              >
++                <Icon name="speaker" size={20} /> Play a sample
++              </button>
++              <p className="text-sm text-ink-soft">
++                No sound, or the wrong accent? Install a German voice in your phone's or computer's text-to-speech settings.
++              </p>
++            </>
++          ) : (
++            <p className="text-ink-soft">This browser can't read words aloud. Try Chrome, Edge or Safari.</p>
++          )}
++        </section>
++      </div>
+diff --git a/client/src/pages/Words.tsx b/client/src/pages/Words.tsx
+index 0fa5363..2004b3f 100644
+--- a/client/src/pages/Words.tsx
++++ b/client/src/pages/Words.tsx
+@@ -40,29 +40,13 @@ export default function Words() {
+-      <div className="flex rounded-[10px] border border-rule bg-ground p-1" role="group" aria-label="Show">
+-        {TABS.map((t) => (
+-          <button
+-            key={t.key}
+-            type="button"
+-            aria-pressed={status === t.key}
+-            onClick={() => setStatus(t.key)}
+-            className={`flex-1 rounded-md py-2 text-sm ${status === t.key ? "bg-brand font-semibold text-white" : "text-ink-soft"}`}
+-          >
+-            {t.label}
+-          </button>
+-        ))}
+-      </div>
+-
+-      <div className="flex gap-2">
+-        <input
+-          type="search"
+-          value={q}
+-          onChange={(e) => setQ(e.target.value)}
+-          placeholder="Search German or English"
+-          aria-label="Search words"
+-          className="field min-w-0 flex-1"
+-        />
+-        <select value={topic} onChange={(e) => setTopic(e.target.value)} className="field w-auto max-w-[40%] text-sm" aria-label="Filter by topic">
+-          <option value="">All topics</option>
+-          {topics.data?.map((t) => (
+-            <option key={t} value={t}>
+-              {t}
+-            </option>
++      {/* tabs and search share one row from tablet up */}
++      <div className="space-y-4 md:flex md:items-center md:gap-3 md:space-y-0">
++        <div className="flex rounded-[10px] border border-rule bg-ground p-1 md:w-80 md:shrink-0" role="group" aria-label="Show">
++          {TABS.map((t) => (
++            <button
++              key={t.key}
++              type="button"
++              aria-pressed={status === t.key}
++              onClick={() => setStatus(t.key)}
++              className={`flex-1 rounded-md py-2 text-sm ${status === t.key ? "bg-brand font-semibold text-white" : "text-ink-soft"}`}
++            >
++              {t.label}
++            </button>
+@@ -70 +54,20 @@ export default function Words() {
+-        </select>
++        </div>
++
++        <div className="flex gap-2 md:flex-1">
++          <input
++            type="search"
++            value={q}
++            onChange={(e) => setQ(e.target.value)}
++            placeholder="Search German or English"
++            aria-label="Search words"
++            className="field min-w-0 flex-1"
++          />
++          <select value={topic} onChange={(e) => setTopic(e.target.value)} className="field w-auto max-w-[40%] text-sm" aria-label="Filter by topic">
++            <option value="">All topics</option>
++            {topics.data?.map((t) => (
++              <option key={t} value={t}>
++                {t}
++              </option>
++            ))}
++          </select>
++        </div>
+@@ -93 +96 @@ export default function Words() {
+-      <ul className="space-y-1.5">
++      <ul className="space-y-1.5 md:grid md:grid-cols-2 md:gap-2 md:space-y-0 lg:grid-cols-3">
+@@ -100 +103 @@ export default function Words() {
+-                className={`flex items-center gap-3 rounded-md border border-rule border-l-4 bg-paper p-2.5 active:bg-ground ${
++                className={`flex h-full items-center gap-3 rounded-md border border-rule border-l-4 bg-paper p-2.5 hover:bg-ground active:bg-ground ${
