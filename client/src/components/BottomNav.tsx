@@ -1,7 +1,8 @@
 import { NavLink } from "react-router-dom";
 import Icon, { type IconName } from "./Icon";
 
-const items: { to: string; label: string; icon: IconName }[] = [
+// Shared with TopNav, so both navs always show the same places.
+export const NAV_ITEMS: { to: string; label: string; icon: IconName }[] = [
   { to: "/", label: "Today", icon: "today" },
   { to: "/words", label: "My words", icon: "words" },
   { to: "/words/new", label: "Add word", icon: "add" },
@@ -10,9 +11,9 @@ const items: { to: string; label: string; icon: IconName }[] = [
 
 export default function BottomNav() {
   return (
-    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 border-t border-rule bg-paper pb-[env(safe-area-inset-bottom)]">
-      <ul className="mx-auto flex max-w-md">
-        {items.map((it) => (
+    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 border-t border-rule bg-paper pb-[env(safe-area-inset-bottom)] lg:hidden">
+      <ul className="mx-auto flex max-w-md md:max-w-3xl">
+        {NAV_ITEMS.map((it) => (
           <li key={it.to} className="flex-1">
             <NavLink
               to={it.to}

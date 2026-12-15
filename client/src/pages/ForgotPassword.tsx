@@ -25,7 +25,7 @@ export default function ForgotPassword() {
   }
 
   return (
-    <form onSubmit={submit} className="space-y-4">
+    <form onSubmit={submit} className="space-y-4 md:mx-auto md:max-w-md md:pt-8">
       <h1 className="pt-2 text-[2rem] leading-tight font-bold tracking-tight">Forgot password</h1>
 
       {sent ? (

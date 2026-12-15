@@ -1,5 +1,6 @@
 import { Route, Routes, useLocation } from "react-router-dom";
 import BottomNav from "./components/BottomNav";
+import TopNav from "./components/TopNav";
 import { AuthBoundary, RequireAuth } from "./auth";
 import Home from "./pages/Home";
 import Session from "./pages/Session";
@@ -20,9 +21,14 @@ export default function App() {
   const showNav = !inSession && !isPublic;
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-md flex-col">
+    <div className="flex min-h-dvh flex-col">
       <AuthBoundary />
-      <main className={`min-w-0 flex-1 px-4 pt-4 ${showNav ? "pb-24" : "pb-6"}`}>
+      {showNav && <TopNav />}
+      <main
+        className={`mx-auto w-full max-w-md min-w-0 flex-1 px-4 pt-4 md:max-w-3xl md:px-8 md:pt-6 lg:max-w-6xl lg:pt-8 ${
+          showNav ? "pb-24 lg:pb-12" : "pb-6"
+        }`}
+      >
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />

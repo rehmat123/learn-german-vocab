@@ -130,7 +130,7 @@ export default function Session() {
 
   if (today.isError) {
     return (
-      <div className="space-y-4 pt-16 text-center">
+      <div className="space-y-4 pt-16 text-center md:mx-auto md:max-w-md">
         <p>
           Couldn't load today's session ({(today.error as Error).message}).
           <br />
@@ -147,10 +147,10 @@ export default function Session() {
 
   if (phase === "empty") {
     return (
-      <div className="space-y-4 pt-16">
+      <div className="space-y-4 pt-16 md:mx-auto md:max-w-xl lg:max-w-3xl">
         <h1 className="text-[2rem] leading-tight font-bold">Done for today</h1>
         <p className="text-ink-soft">No reviews are due and you've already learned today's new words. Your next session is ready tomorrow.</p>
-        <Link to="/" className="btn-primary">
+        <Link to="/" className="btn-primary md:inline-block md:w-auto md:px-12">
           Back to today
         </Link>
       </div>
@@ -161,7 +161,7 @@ export default function Session() {
     const item = queue[pos];
     const firstRound = queue.filter((i) => !i.again).length;
     return (
-      <div>
+      <div className="md:mx-auto md:max-w-xl lg:max-w-5xl">
         {header}
         <div className="mb-5">
           <ProgressBar
@@ -178,13 +178,13 @@ export default function Session() {
   if (phase === "learn") {
     const word = newWords[learnIdx];
     return (
-      <div>
+      <div className="md:mx-auto md:max-w-xl lg:max-w-5xl">
         {header}
         <div className="mb-5">
           <ProgressBar value={learnIdx} max={newWords.length} label="New words" />
         </div>
         <WordCard word={word} />
-        <button type="button" onClick={gotIt} disabled={busy} className="btn-primary mt-5">
+        <button type="button" onClick={gotIt} disabled={busy} className="btn-primary mt-5 lg:ml-auto lg:w-80">
           {learnIdx + 1 < newWords.length ? "Got it, next word" : "Got it, start the quick check"}
         </button>
       </div>
@@ -195,7 +195,7 @@ export default function Session() {
   const r = reviewTally.current;
   const c = checkTally.current;
   return (
-    <div className="space-y-6 pt-6">
+    <div className="space-y-6 pt-6 md:mx-auto md:max-w-xl lg:max-w-3xl">
       <h1 className="text-[2.5rem] leading-tight font-bold tracking-tight text-brand">Gut gemacht!</h1>
 
       {(r.total > 0 || c.total > 0) && <dl className="grid grid-cols-2 divide-x divide-rule border-y border-rule">
@@ -223,7 +223,7 @@ export default function Session() {
             {learned.length === 1 ? "Your new word" : `Your ${learned.length} new words`}
             <span className="block font-normal text-ink-soft">They come back for review tomorrow.</span>
           </h2>
-          <ul className="grid grid-cols-2 gap-2">
+          <ul className="grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-5">
             {learned.map((w) => (
               <li key={w.id} className={`${karte(w.article)} overflow-hidden`}>
                 {w.imageUrl && <img src={w.imageUrl} alt="" className="aspect-[4/3] w-full object-cover" />}
@@ -237,7 +237,8 @@ export default function Session() {
         </section>
       )}
 
-      <Link to="/" className="btn-primary">
+      {/* left-aligned on wider screens, in line with the heading and tiles */}
+      <Link to="/" className="btn-primary md:inline-block md:w-auto md:px-12">
         Back to today
       </Link>
     </div>

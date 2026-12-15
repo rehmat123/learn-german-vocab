@@ -137,105 +137,113 @@ export default function AddWord() {
         <h1 className="text-[2rem] leading-tight font-bold tracking-tight">{editing ? "Edit word" : "Add a word"}</h1>
       </div>
 
-      <div className="grid grid-cols-[1fr_2fr] gap-3">
-        <Field label="Type">
-          <select className={input} value={form.partOfSpeech} onChange={(e) => set("partOfSpeech", e.target.value as Form["partOfSpeech"])}>
-            <option value="noun">noun</option>
-            <option value="verb">verb</option>
-            <option value="adjective">adjective</option>
-            <option value="other">other</option>
-          </select>
-        </Field>
-        {form.partOfSpeech === "noun" ? (
-          <Field label="Article">
-            <div className="flex gap-1.5">
-              {(["der", "die", "das"] as const).map((a) => (
-                <button
-                  key={a}
-                  type="button"
-                  onClick={() => set("article", a as Article)}
-                  aria-pressed={form.article === a}
-                  className={`flex-1 rounded-lg border py-2.5 font-semibold ${
-                    form.article === a ? `${ARTICLE_BG[a]} border-transparent text-white` : `${ARTICLE_TEXT[a]} border-rule bg-paper`
-                  }`}
-                >
-                  {a}
-                </button>
-              ))}
-            </div>
+      {/* desktop: fields on the left, picture and picker on the right */}
+      <div className="space-y-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-8 lg:space-y-0">
+        <div className="space-y-4">
+          <div className="grid grid-cols-[1fr_2fr] gap-3">
+            <Field label="Type">
+              <select className={input} value={form.partOfSpeech} onChange={(e) => set("partOfSpeech", e.target.value as Form["partOfSpeech"])}>
+                <option value="noun">noun</option>
+                <option value="verb">verb</option>
+                <option value="adjective">adjective</option>
+                <option value="other">other</option>
+              </select>
+            </Field>
+            {form.partOfSpeech === "noun" ? (
+              <Field label="Article">
+                <div className="flex gap-1.5">
+                  {(["der", "die", "das"] as const).map((a) => (
+                    <button
+                      key={a}
+                      type="button"
+                      onClick={() => set("article", a as Article)}
+                      aria-pressed={form.article === a}
+                      className={`flex-1 rounded-lg border py-2.5 font-semibold ${
+                        form.article === a ? `${ARTICLE_BG[a]} border-transparent text-white` : `${ARTICLE_TEXT[a]} border-rule bg-paper`
+                      }`}
+                    >
+                      {a}
+                    </button>
+                  ))}
+                </div>
+              </Field>
+            ) : (
+              <div />
+            )}
+          </div>
+
+          <Field label="German word">
+            <input className={input} value={form.german} onChange={(e) => set("german", e.target.value)} required placeholder="z.B. Erfahrung" autoCapitalize="none" />
           </Field>
-        ) : (
-          <div />
-        )}
-      </div>
+          <Field label="English meaning">
+            <input className={input} value={form.english} onChange={(e) => set("english", e.target.value)} required placeholder="e.g. experience" />
+          </Field>
+          <Field label="Example sentence (German)">
+            <textarea className={input} rows={2} value={form.sentenceDe} onChange={(e) => set("sentenceDe", e.target.value)} required />
+          </Field>
+          <Field label="Sentence translation (English)">
+            <textarea className={input} rows={2} value={form.sentenceEn} onChange={(e) => set("sentenceEn", e.target.value)} required />
+          </Field>
+          <Field label="Topic">
+            <input className={input} value={form.topic} onChange={(e) => set("topic", e.target.value)} />
+          </Field>
+        </div>
 
-      <Field label="German word">
-        <input className={input} value={form.german} onChange={(e) => set("german", e.target.value)} required placeholder="z.B. Erfahrung" autoCapitalize="none" />
-      </Field>
-      <Field label="English meaning">
-        <input className={input} value={form.english} onChange={(e) => set("english", e.target.value)} required placeholder="e.g. experience" />
-      </Field>
-      <Field label="Example sentence (German)">
-        <textarea className={input} rows={2} value={form.sentenceDe} onChange={(e) => set("sentenceDe", e.target.value)} required />
-      </Field>
-      <Field label="Sentence translation (English)">
-        <textarea className={input} rows={2} value={form.sentenceEn} onChange={(e) => set("sentenceEn", e.target.value)} required />
-      </Field>
-      <Field label="Topic">
-        <input className={input} value={form.topic} onChange={(e) => set("topic", e.target.value)} />
-      </Field>
-
-      <div className="space-y-2">
-        <span className="text-sm font-medium">Picture</span>
-        {image && (
-          <WordImage url={image.url} credit={image.credit} creditUrl={image.creditUrl} alt="Chosen picture" className="aspect-[4/3] w-full" />
-        )}
-        {showPicker ? (
-          <ImagePicker
-            initialQuery={existing.data?.imageQuery ?? form.english}
-            onPick={(img) => {
-              setNotice(null);
-              setImage(img);
-              setShowPicker(false);
-            }}
-          />
-        ) : (
-          <button type="button" onClick={() => setShowPicker(true)} className="btn-quiet w-full">
-            {image ? "Change picture" : "Choose a picture"}
-          </button>
-        )}
-      </div>
-
-      <div aria-live="polite">
-        {error && (
-          <p className="rounded-md border border-wrong/40 bg-paper px-4 py-3 font-medium text-wrong">Couldn't save the word: {error}</p>
-        )}
-        {notice && !error && (
-          <p className="flex items-center gap-2 rounded-md border border-correct/40 bg-paper px-4 py-3 font-medium text-correct"><Icon name="check" size={20} />{notice}</p>
-        )}
-      </div>
-
-      <button
-        type="submit"
-        disabled={saving || (form.partOfSpeech === "noun" && !form.article)}
-        className="btn-primary"
-      >
-        {saving ? "Saving…" : editing ? "Save changes" : "Add word"}
-      </button>
-      {form.partOfSpeech === "noun" && !form.article && <p className="-mt-2 text-center text-sm text-ink-soft">Pick der, die or das to add a noun.</p>}
-
-      {editing && existing.data && (
-        <div className="flex gap-3 pt-2">
-          {existing.data.progress && (
-            <button type="button" onClick={() => reset(existing.data!)} className="btn-quiet flex-1 text-sm">
-              Re-learn from scratch
+        <div className="space-y-2">
+          <span className="text-sm font-medium">Picture</span>
+          {image && (
+            <WordImage url={image.url} credit={image.credit} creditUrl={image.creditUrl} alt="Chosen picture" className="aspect-[4/3] w-full" />
+          )}
+          {showPicker ? (
+            <ImagePicker
+              initialQuery={existing.data?.imageQuery ?? form.english}
+              onPick={(img) => {
+                setNotice(null);
+                setImage(img);
+                setShowPicker(false);
+              }}
+            />
+          ) : (
+            <button type="button" onClick={() => setShowPicker(true)} className="btn-quiet w-full">
+              {image ? "Change picture" : "Choose a picture"}
             </button>
           )}
-          <button type="button" onClick={() => remove(existing.data!)} className="btn-quiet flex-1 text-sm text-wrong">
-            Delete word
-          </button>
         </div>
-      )}
+      </div>
+
+      {/* save area: under the left column on desktop (half width minus half the gap) */}
+      <div className="space-y-4 lg:w-[calc(50%-1rem)]">
+        <div aria-live="polite">
+          {error && (
+            <p className="rounded-md border border-wrong/40 bg-paper px-4 py-3 font-medium text-wrong">Couldn't save the word: {error}</p>
+          )}
+          {notice && !error && (
+            <p className="flex items-center gap-2 rounded-md border border-correct/40 bg-paper px-4 py-3 font-medium text-correct"><Icon name="check" size={20} />{notice}</p>
+          )}
+        </div>
+
+        <button
+          type="submit"
+          disabled={saving || (form.partOfSpeech === "noun" && !form.article)}
+          className="btn-primary"
+        >
+          {saving ? "Saving…" : editing ? "Save changes" : "Add word"}
+        </button>
+        {form.partOfSpeech === "noun" && !form.article && <p className="-mt-2 text-center text-sm text-ink-soft">Pick der, die or das to add a noun.</p>}
+
+        {editing && existing.data && (
+          <div className="flex gap-3 pt-2">
+            {existing.data.progress && (
+              <button type="button" onClick={() => reset(existing.data!)} className="btn-quiet flex-1 text-sm">
+                Re-learn from scratch
+              </button>
+            )}
+            <button type="button" onClick={() => remove(existing.data!)} className="btn-quiet flex-1 text-sm text-wrong">
+              Delete word
+            </button>
+          </div>
+        )}
+      </div>
     </form>
   );
 }

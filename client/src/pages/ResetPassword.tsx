@@ -35,7 +35,7 @@ export default function ResetPassword() {
   }
 
   return (
-    <form onSubmit={submit} className="space-y-4">
+    <form onSubmit={submit} className="space-y-4 md:mx-auto md:max-w-md md:pt-8">
       {/* Don't send the page address (which held the token) to any other site. React hoists this into <head>. */}
       <meta name="referrer" content="no-referrer" />
       <h1 className="pt-2 text-[2rem] leading-tight font-bold tracking-tight">Choose a new password</h1>

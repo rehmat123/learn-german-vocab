@@ -69,7 +69,7 @@ export default function QuizCard({ question, mode, onDone }: Props) {
   function optionClass(opt: string) {
     const base = "flex w-full items-center gap-3 rounded-[10px] border bg-paper px-4 py-3.5 text-left text-lg font-medium transition-colors";
     if (!result) {
-      return `${base} active:bg-ground ${choice === opt ? "border-brand border-2 bg-brand-soft" : "border-rule"}`;
+      return `${base} enabled:hover:bg-ground active:bg-ground ${choice === opt ? "border-brand border-2 bg-brand-soft" : "border-rule"}`;
     }
     if (isCorrect(opt)) return `${base} border-2 border-correct`;
     if (opt === choice) return `${base} border-2 border-wrong`;
@@ -77,104 +77,109 @@ export default function QuizCard({ question, mode, onDone }: Props) {
   }
 
   return (
-    <div className="space-y-4">
-      <h2 className="text-lg font-semibold">{TITLES[question.type]}</h2>
+    // Desktop: the prompt (capped near the photo's native width) stays in view beside the options.
+    <div className="space-y-4 lg:grid lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-start lg:gap-8 lg:space-y-0">
+      <div className="space-y-4 lg:sticky lg:top-4">
+        <h2 className="text-lg font-semibold">{TITLES[question.type]}</h2>
 
-      {question.type === "picture" && (
-        <WordImage
-          url={prompt.imageUrl}
-          credit={prompt.imageCredit}
-          creditUrl={prompt.imageCreditUrl}
-          alt="The word to guess"
-          className="aspect-[4/3] w-full"
-        />
-      )}
+        {question.type === "picture" && (
+          <WordImage
+            url={prompt.imageUrl}
+            credit={prompt.imageCredit}
+            creditUrl={prompt.imageCreditUrl}
+            alt="The word to guess"
+            className="aspect-[4/3] w-full"
+          />
+        )}
 
-      {question.type === "meaning" && prompt.german && (
-        <div className="panel flex items-center justify-between gap-3 p-5">
-          <p className="text-[2rem] leading-tight font-semibold tracking-tight">
-            <OptionText text={prompt.german} />
-          </p>
-          <SpeakButton text={prompt.german} />
-        </div>
-      )}
+        {question.type === "meaning" && prompt.german && (
+          <div className="panel flex items-center justify-between gap-3 p-5">
+            <p className="text-[2rem] leading-tight font-semibold tracking-tight">
+              <OptionText text={prompt.german} />
+            </p>
+            <SpeakButton text={prompt.german} />
+          </div>
+        )}
 
-      {question.type === "gap" && (
-        <div className="panel px-5 pt-3 pb-4">
-          <p className="ruled text-xl font-medium">{prompt.sentence}</p>
-          <p className="mt-1 text-ink-soft italic">{prompt.sentenceEn}</p>
-        </div>
-      )}
-
-      <div className="grid gap-2">
-        {question.options.map((opt, i) => (
-          <button key={opt} type="button" className={optionClass(opt)} onClick={() => answer(opt)} disabled={!!choice}>
-            <span className="hidden w-5 shrink-0 text-sm text-ink-soft tabular-nums sm:inline" aria-hidden>
-              {i + 1}
-            </span>
-            <span className="min-w-0 flex-1">{question.type === "meaning" ? opt : <OptionText text={opt} />}</span>
-            {result && isCorrect(opt) && (
-              <>
-                <Icon name="check" className="shrink-0 text-correct" />
-                <span className="sr-only">(correct answer)</span>
-              </>
-            )}
-            {result && !isCorrect(opt) && opt === choice && (
-              <>
-                <Icon name="cross" className="shrink-0 text-wrong" />
-                <span className="sr-only">(your answer)</span>
-              </>
-            )}
-          </button>
-        ))}
+        {question.type === "gap" && (
+          <div className="panel px-5 pt-3 pb-4">
+            <p className="ruled text-xl font-medium">{prompt.sentence}</p>
+            <p className="mt-1 text-ink-soft italic">{prompt.sentenceEn}</p>
+          </div>
+        )}
       </div>
 
-      {error && <p className="text-wrong">Your answer wasn't saved ({error}). Pick it again to retry.</p>}
-
-      {result && (
-        <div
-          className={`karte ${result.correct ? "karte-correct" : "karte-wrong"} animate-rise space-y-4 p-5`}
-          role="status"
-        >
-          <p className={`flex items-center gap-2 text-lg font-semibold ${result.correct ? "text-correct" : "text-wrong"}`}>
-            <Icon name={result.correct ? "check" : "cross"} />
-            {result.correct ? "Richtig!" : "Not quite"}
-          </p>
-          {!result.correct && (
-            <p className="-mt-2">
-              The answer is <strong>{result.correctAnswer}</strong>.
-            </p>
-          )}
-
-          <div className="flex items-center gap-3">
-            {result.word.imageUrl && question.type !== "picture" && (
-              <img src={result.word.imageUrl} alt="" className="h-16 w-16 shrink-0 rounded-md object-cover" />
-            )}
-            <div className="min-w-0 flex-1">
-              <p className="text-2xl font-semibold [overflow-wrap:anywhere]">
-                <WordText german={result.word.german} article={result.word.article} />
-              </p>
-              <p className="text-ink-soft">{result.word.english}</p>
-            </div>
-            <SpeakButton text={result.word.display} label="Hear word" small />
-          </div>
-
-          <div className="flex items-start gap-3 border-t border-rule pt-3">
-            <div className="flex-1">
-              <p className="ruled">{result.word.sentenceDe}</p>
-              <p className="text-ink-soft italic">{result.word.sentenceEn}</p>
-            </div>
-            <SpeakButton text={result.word.sentenceDe} label="Hear sentence" small />
-          </div>
-
-          {mode === "review" && result.nextDue && (
-            <p className="text-sm text-ink-soft">You'll see this word again {formatDue(result.nextDue)}.</p>
-          )}
-          <button type="button" autoFocus onClick={() => onDone(result.correct)} className="btn-primary">
-            Weiter
-          </button>
+      <div className="space-y-4">
+        <div className="grid gap-2">
+          {question.options.map((opt, i) => (
+            <button key={opt} type="button" className={optionClass(opt)} onClick={() => answer(opt)} disabled={!!choice}>
+              <span className="hidden w-5 shrink-0 text-sm text-ink-soft tabular-nums sm:inline" aria-hidden>
+                {i + 1}
+              </span>
+              <span className="min-w-0 flex-1">{question.type === "meaning" ? opt : <OptionText text={opt} />}</span>
+              {result && isCorrect(opt) && (
+                <>
+                  <Icon name="check" className="shrink-0 text-correct" />
+                  <span className="sr-only">(correct answer)</span>
+                </>
+              )}
+              {result && !isCorrect(opt) && opt === choice && (
+                <>
+                  <Icon name="cross" className="shrink-0 text-wrong" />
+                  <span className="sr-only">(your answer)</span>
+                </>
+              )}
+            </button>
+          ))}
         </div>
-      )}
+
+        {error && <p className="text-wrong">Your answer wasn't saved ({error}). Pick it again to retry.</p>}
+
+        {result && (
+          <div
+            className={`karte ${result.correct ? "karte-correct" : "karte-wrong"} animate-rise space-y-4 p-5`}
+            role="status"
+          >
+            <p className={`flex items-center gap-2 text-lg font-semibold ${result.correct ? "text-correct" : "text-wrong"}`}>
+              <Icon name={result.correct ? "check" : "cross"} />
+              {result.correct ? "Richtig!" : "Not quite"}
+            </p>
+            {!result.correct && (
+              <p className="-mt-2">
+                The answer is <strong>{result.correctAnswer}</strong>.
+              </p>
+            )}
+
+            <div className="flex items-center gap-3">
+              {result.word.imageUrl && question.type !== "picture" && (
+                <img src={result.word.imageUrl} alt="" className="h-16 w-16 shrink-0 rounded-md object-cover" />
+              )}
+              <div className="min-w-0 flex-1">
+                <p className="text-2xl font-semibold [overflow-wrap:anywhere]">
+                  <WordText german={result.word.german} article={result.word.article} />
+                </p>
+                <p className="text-ink-soft">{result.word.english}</p>
+              </div>
+              <SpeakButton text={result.word.display} label="Hear word" small />
+            </div>
+
+            <div className="flex items-start gap-3 border-t border-rule pt-3">
+              <div className="flex-1">
+                <p className="ruled">{result.word.sentenceDe}</p>
+                <p className="text-ink-soft italic">{result.word.sentenceEn}</p>
+              </div>
+              <SpeakButton text={result.word.sentenceDe} label="Hear sentence" small />
+            </div>
+
+            {mode === "review" && result.nextDue && (
+              <p className="text-sm text-ink-soft">You'll see this word again {formatDue(result.nextDue)}.</p>
+            )}
+            <button type="button" autoFocus onClick={() => onDone(result.correct)} className="btn-primary">
+              Weiter
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

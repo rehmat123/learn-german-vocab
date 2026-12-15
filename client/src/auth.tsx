@@ -46,7 +46,7 @@ export function RequireAuth() {
   if (me.isError) {
     if (isUnauthorized(me.error)) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
     return (
-      <div className="space-y-4 pt-20 text-center">
+      <div className="space-y-4 pt-20 text-center md:mx-auto md:max-w-md">
         <p>
           Can't reach the server ({me.error.message}).
           <br />

@@ -4,6 +4,7 @@ import path from "node:path";
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { ZodError } from "zod";
+import { serveClient } from "./clientStatic.js";
 import { requireAuth } from "./lib/auth.js";
 import { TooManyRequestsError } from "./lib/rateLimit.js";
 import { authRouter } from "./routes/auth.js";
@@ -33,10 +34,10 @@ app.use("/api/v1", apiRouter);
 app.use("/api", apiRouter);
 
 // In production, serve the built React app from the same port.
+// index.html is sent no-cache, so users get the new UI after a deploy without a hard refresh.
 const clientDist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../client/dist");
 if (fs.existsSync(clientDist)) {
-  app.use(express.static(clientDist));
-  app.get(/^\/(?!api).*/, (_req, res) => res.sendFile(path.join(clientDist, "index.html")));
+  serveClient(app, clientDist);
 }
 
 /** Prisma reports the violated unique constraint as field names (array) or as the index name (string). */

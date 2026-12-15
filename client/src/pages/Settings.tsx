@@ -227,64 +227,67 @@ export default function Settings() {
   }
 
   return (
-    <div className="space-y-6">
-      <h1 className="pt-2 text-[2rem] leading-tight font-bold tracking-tight">Settings</h1>
+    <div className="space-y-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6 lg:space-y-0">
+      <h1 className="pt-2 text-[2rem] leading-tight font-bold tracking-tight lg:col-span-2">Settings</h1>
 
-      <section className="panel space-y-3 p-5" aria-labelledby="per-day">
-        <h2 id="per-day" className="text-lg font-semibold">
-          New words per day
-        </h2>
-        <p className="text-ink-soft">
-          Fewer new words keeps your daily reviews short. Each new word comes back about 5–6 times over the next month.
-        </p>
-        <div className="flex gap-2" role="group" aria-labelledby="per-day">
-          {OPTIONS.map((n) => (
-            <button
-              key={n}
-              type="button"
-              aria-pressed={perDay === n}
-              onClick={() => choose(n)}
-              className={`flex-1 rounded-lg border py-3 font-semibold tabular-nums ${
-                perDay === n ? "border-brand bg-brand text-white" : "border-rule bg-paper active:bg-ground"
-              }`}
-            >
-              {n}
-            </button>
-          ))}
-        </div>
-        <p className="min-h-6 text-sm" aria-live="polite">
-          {status === "saving" && <span className="text-ink-soft">Saving…</span>}
-          {status === "saved" && (
-            <span className="inline-flex items-center gap-1 text-correct">
-              <Icon name="check" size={16} /> Saved
-            </span>
+      {/* learning settings: left column on desktop, Account on the right */}
+      <div className="space-y-6">
+        <section className="panel space-y-3 p-5" aria-labelledby="per-day">
+          <h2 id="per-day" className="text-lg font-semibold">
+            New words per day
+          </h2>
+          <p className="text-ink-soft">
+            Fewer new words keeps your daily reviews short. Each new word comes back about 5–6 times over the next month.
+          </p>
+          <div className="flex gap-2" role="group" aria-labelledby="per-day">
+            {OPTIONS.map((n) => (
+              <button
+                key={n}
+                type="button"
+                aria-pressed={perDay === n}
+                onClick={() => choose(n)}
+                className={`flex-1 rounded-lg border py-3 font-semibold tabular-nums ${
+                  perDay === n ? "border-brand bg-brand text-white" : "border-rule bg-paper active:bg-ground"
+                }`}
+              >
+                {n}
+              </button>
+            ))}
+          </div>
+          <p className="min-h-6 text-sm" aria-live="polite">
+            {status === "saving" && <span className="text-ink-soft">Saving…</span>}
+            {status === "saved" && (
+              <span className="inline-flex items-center gap-1 text-correct">
+                <Icon name="check" size={16} /> Saved
+              </span>
+            )}
+            {status === "error" && <span className="text-wrong">Couldn't save. Check the server is running and try again.</span>}
+          </p>
+        </section>
+
+        <section className="panel space-y-3 p-5" aria-labelledby="audio">
+          <h2 id="audio" className="text-lg font-semibold">
+            Pronunciation
+          </h2>
+          {speechSupported ? (
+            <>
+              <p className="text-ink-soft">Audio uses your device's built-in German voice.</p>
+              <button
+                type="button"
+                onClick={() => speak("Guten Tag! Ich lerne jeden Tag neue Wörter.")}
+                className="inline-flex items-center gap-2 rounded-[10px] bg-brand-soft px-4 py-2.5 font-medium text-brand active:bg-brand-mid"
+              >
+                <Icon name="speaker" size={20} /> Play a sample
+              </button>
+              <p className="text-sm text-ink-soft">
+                No sound, or the wrong accent? Install a German voice in your phone's or computer's text-to-speech settings.
+              </p>
+            </>
+          ) : (
+            <p className="text-ink-soft">This browser can't read words aloud. Try Chrome, Edge or Safari.</p>
           )}
-          {status === "error" && <span className="text-wrong">Couldn't save. Check the server is running and try again.</span>}
-        </p>
-      </section>
-
-      <section className="panel space-y-3 p-5" aria-labelledby="audio">
-        <h2 id="audio" className="text-lg font-semibold">
-          Pronunciation
-        </h2>
-        {speechSupported ? (
-          <>
-            <p className="text-ink-soft">Audio uses your device's built-in German voice.</p>
-            <button
-              type="button"
-              onClick={() => speak("Guten Tag! Ich lerne jeden Tag neue Wörter.")}
-              className="inline-flex items-center gap-2 rounded-[10px] bg-brand-soft px-4 py-2.5 font-medium text-brand active:bg-brand-mid"
-            >
-              <Icon name="speaker" size={20} /> Play a sample
-            </button>
-            <p className="text-sm text-ink-soft">
-              No sound, or the wrong accent? Install a German voice in your phone's or computer's text-to-speech settings.
-            </p>
-          </>
-        ) : (
-          <p className="text-ink-soft">This browser can't read words aloud. Try Chrome, Edge or Safari.</p>
-        )}
-      </section>
+        </section>
+      </div>
 
       <AccountPanel />
     </div>

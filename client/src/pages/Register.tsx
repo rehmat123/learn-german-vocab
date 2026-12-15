@@ -28,7 +28,7 @@ export default function Register() {
   }
 
   return (
-    <form onSubmit={submit} className="space-y-4">
+    <form onSubmit={submit} className="space-y-4 md:mx-auto md:max-w-md md:pt-8">
       <h1 className="pt-2 text-[2rem] leading-tight font-bold tracking-tight">Create an account</h1>
       <p className="rounded-md bg-brand-soft px-4 py-3 text-sm">
         The first account created on this server takes over the progress that is already here (your words, reviews

@@ -37,37 +37,40 @@ export default function Words() {
     <div className="space-y-4">
       <h1 className="pt-2 text-[2rem] leading-tight font-bold tracking-tight">My words</h1>
 
-      <div className="flex rounded-[10px] border border-rule bg-ground p-1" role="group" aria-label="Show">
-        {TABS.map((t) => (
-          <button
-            key={t.key}
-            type="button"
-            aria-pressed={status === t.key}
-            onClick={() => setStatus(t.key)}
-            className={`flex-1 rounded-md py-2 text-sm ${status === t.key ? "bg-brand font-semibold text-white" : "text-ink-soft"}`}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
-
-      <div className="flex gap-2">
-        <input
-          type="search"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="Search German or English"
-          aria-label="Search words"
-          className="field min-w-0 flex-1"
-        />
-        <select value={topic} onChange={(e) => setTopic(e.target.value)} className="field w-auto max-w-[40%] text-sm" aria-label="Filter by topic">
-          <option value="">All topics</option>
-          {topics.data?.map((t) => (
-            <option key={t} value={t}>
-              {t}
-            </option>
+      {/* tabs and search share one row from tablet up */}
+      <div className="space-y-4 md:flex md:items-center md:gap-3 md:space-y-0">
+        <div className="flex rounded-[10px] border border-rule bg-ground p-1 md:w-80 md:shrink-0" role="group" aria-label="Show">
+          {TABS.map((t) => (
+            <button
+              key={t.key}
+              type="button"
+              aria-pressed={status === t.key}
+              onClick={() => setStatus(t.key)}
+              className={`flex-1 rounded-md py-2 text-sm ${status === t.key ? "bg-brand font-semibold text-white" : "text-ink-soft"}`}
+            >
+              {t.label}
+            </button>
           ))}
-        </select>
+        </div>
+
+        <div className="flex gap-2 md:flex-1">
+          <input
+            type="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Search German or English"
+            aria-label="Search words"
+            className="field min-w-0 flex-1"
+          />
+          <select value={topic} onChange={(e) => setTopic(e.target.value)} className="field w-auto max-w-[40%] text-sm" aria-label="Filter by topic">
+            <option value="">All topics</option>
+            {topics.data?.map((t) => (
+              <option key={t} value={t}>
+                {t}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
       {words.isLoading && <p className="text-ink-soft">Loading…</p>}
@@ -90,14 +93,14 @@ export default function Words() {
       )}
 
       {!!words.data?.length && <p className="text-sm text-ink-soft">{words.data.length === 1 ? "1 word" : `${words.data.length} words`}</p>}
-      <ul className="space-y-1.5">
+      <ul className="space-y-1.5 md:grid md:grid-cols-2 md:gap-2 md:space-y-0 lg:grid-cols-3">
         {words.data?.map((w) => {
           const acc = accuracy(w);
           return (
             <li key={w.id}>
               <Link
                 to={`/words/${w.id}/edit`}
-                className={`flex items-center gap-3 rounded-md border border-rule border-l-4 bg-paper p-2.5 active:bg-ground ${
+                className={`flex h-full items-center gap-3 rounded-md border border-rule border-l-4 bg-paper p-2.5 hover:bg-ground active:bg-ground ${
                   w.article ? EDGE[w.article] : "border-l-rule"
                 }`}
               >

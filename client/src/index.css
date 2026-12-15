@@ -174,4 +174,14 @@ body {
   .field::placeholder {
     color: #7a828c;
   }
+
+  /* mouse only: touch screens keep the :active styles */
+  @media (hover: hover) {
+    .btn-primary:not(:disabled):hover {
+      background: var(--color-signal-deep);
+    }
+    .btn-quiet:not(:disabled):hover {
+      background: var(--color-ground);
+    }
+  }
 }
