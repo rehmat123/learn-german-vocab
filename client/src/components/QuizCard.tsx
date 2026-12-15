@@ -3,7 +3,7 @@ import { api, type QuizQuestion, type ReviewMode, type ReviewResult } from "../a
 import Icon from "./Icon";
 import SpeakButton from "./SpeakButton";
 import WordImage from "./WordImage";
-import WordText, { OptionText, karte } from "./WordText";
+import WordText, { OptionText } from "./WordText";
 
 const TITLES = {
   picture: "Which word is this?",
@@ -132,7 +132,10 @@ export default function QuizCard({ question, mode, onDone }: Props) {
       {error && <p className="text-wrong">Your answer wasn't saved ({error}). Pick it again to retry.</p>}
 
       {result && (
-        <div className={`${karte(result.word.article)} animate-rise space-y-4 p-5`} role="status">
+        <div
+          className={`karte ${result.correct ? "karte-correct" : "karte-wrong"} animate-rise space-y-4 p-5`}
+          role="status"
+        >
           <p className={`flex items-center gap-2 text-lg font-semibold ${result.correct ? "text-correct" : "text-wrong"}`}>
             <Icon name={result.correct ? "check" : "cross"} />
             {result.correct ? "Richtig!" : "Not quite"}

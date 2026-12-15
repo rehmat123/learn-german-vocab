@@ -94,7 +94,8 @@ body {
     border-radius: 8px;
   }
 
-  /* A word's index card. The thick header line is the word's gender colour — only words get one. */
+  /* An index card. The thick header line is the word's gender colour on word cards,
+     and right/wrong on the quiz result card. */
   .karte {
     --line: var(--color-ink);
     background: var(--color-paper);
@@ -110,6 +111,13 @@ body {
   }
   .karte-das {
     --line: var(--color-das);
+  }
+  /* Quiz feedback, not gender: the result card's line shows right or wrong. */
+  .karte-correct {
+    --line: var(--color-correct);
+  }
+  .karte-wrong {
+    --line: var(--color-wrong);
   }
 
   /* Faint ruled writing lines, spaced to the 2rem line-height of the text on them. */
