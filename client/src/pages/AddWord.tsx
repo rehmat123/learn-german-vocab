@@ -1,7 +1,7 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, type Article, type Word, type WordInput } from "../api";
+import { api, type Article, type Word, type WordInput, type WordSuggestion } from "../api";
 import ImagePicker, { type PickedImage } from "../components/ImagePicker";
 import WordImage from "../components/WordImage";
 import Icon from "../components/Icon";
@@ -19,7 +19,31 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-const ARTICLE_BG = { der: "bg-der", die: "bg-die", das: "bg-das" } as const;
+// Same "learner-chosen" rule as learnerContext() in server/src/lib/ai.ts — keep them in sync.
+// Form defaults (type "noun" without an article, topic "my words", empty text) are not choices.
+const textChosen = (v: string) => v.trim() !== "";
+const typeChosen = (f: Form) => f.article !== null || f.partOfSpeech !== "noun";
+const topicChosen = (t: string) => t.trim() !== "" && t.trim().toLowerCase() !== empty.topic;
+
+/**
+ * The AI suggestion merged into the form: the corrected German word (unless it was edited while the request ran),
+ * and only the fields the learner has not filled or chosen.
+ */
+function merge(f: Form, s: WordSuggestion, sent: string): Form {
+  const type = typeChosen(f)
+    ? { partOfSpeech: f.partOfSpeech, article: f.article }
+    : { partOfSpeech: s.partOfSpeech, article: s.partOfSpeech === "noun" ? s.article : null };
+  return {
+    german: f.german === sent ? s.german : f.german,
+    english: textChosen(f.english) ? f.english : s.english,
+    sentenceDe: textChosen(f.sentenceDe) ? f.sentenceDe : s.sentenceDe,
+    sentenceEn: textChosen(f.sentenceEn) ? f.sentenceEn : s.sentenceEn,
+    topic: topicChosen(f.topic) ? f.topic : s.topic,
+    ...type,
+  };
+}
+
+const ARTICLE_BG ={ der: "bg-der", die: "bg-die", das: "bg-das" } as const;
 const ARTICLE_TEXT = { der: "text-der", die: "text-die", das: "text-das" } as const;
 
 const input = "field";
@@ -40,10 +64,19 @@ export default function AddWord() {
   // Success message; a freshly created word arrives here with one in router state.
   const location = useLocation();
   const [notice, setNotice] = useState<string | null>(null);
+  // AI autofill (add mode only); its messages show under the AI button, where the learner is looking.
+  const [filling, setFilling] = useState(false);
+  const [aiError, setAiError] = useState<string | null>(null);
+  const [aiNotice, setAiNotice] = useState<string | null>(null);
+  // The latest form, read once after the AI answer arrives (not inside a setForm updater, which must stay pure).
+  const formRef = useRef(form);
+  formRef.current = form;
   // /words/new → /words/:id/edit reuses this component, so read the message on every navigation.
   useEffect(() => {
     setNotice((location.state as { notice?: string } | null)?.notice ?? null);
     setError(null);
+    setAiError(null);
+    setAiNotice(null);
   }, [location.key]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -70,8 +103,36 @@ export default function AddWord() {
 
   const set = <K extends keyof Form>(k: K, v: Form[K]) => {
     setNotice(null);
+    if (k === "german") {
+      setAiError(null);
+      setAiNotice(null);
+    }
     setForm((f) => ({ ...f, [k]: v }));
   };
+
+  async function fillWithAi() {
+    const sent = form.german;
+    setFilling(true);
+    setNotice(null);
+    setError(null);
+    setAiError(null);
+    setAiNotice(null);
+    try {
+      const s = await api.suggestWord(form);
+      // Read once: did the learner edit the German word while the request was running?
+      const germanReplaced = formRef.current.german === sent;
+      setForm((f) => merge(f, s, sent));
+      setAiNotice(
+        germanReplaced && s.german !== sent.trim()
+          ? `Corrected "${sent.trim()}" to "${s.german}". Check the details, then add the word.`
+          : "Filled in by AI. Check the details, then add the word.",
+      );
+    } catch (err) {
+      setAiError((err as Error).message);
+    } finally {
+      setFilling(false);
+    }
+  }
 
   async function save(e: FormEvent) {
     e.preventDefault();
@@ -173,8 +234,29 @@ export default function AddWord() {
           </div>
 
           <Field label="German word">
-            <input className={input} value={form.german} onChange={(e) => set("german", e.target.value)} required placeholder="z.B. Erfahrung" autoCapitalize="none" />
+            <input className={input} value={form.german} onChange={(e) => set("german", e.target.value)} required maxLength={60} placeholder="z.B. Erfahrung" autoCapitalize="none" />
           </Field>
+          {!editing && (
+            <div className="space-y-2">
+              <button
+                type="button"
+                onClick={fillWithAi}
+                disabled={!form.german.trim() || filling || saving}
+                className="btn-quiet inline-flex w-full items-center justify-center gap-2 disabled:opacity-60"
+              >
+                <Icon name="sparkle" size={20} />
+                {filling ? "Thinking…" : "Fill in with AI"}
+              </button>
+              <div aria-live="polite">
+                {aiError && (
+                  <p className="rounded-md border border-wrong/40 bg-paper px-4 py-3 font-medium text-wrong">{aiError}</p>
+                )}
+                {aiNotice && !aiError && (
+                  <p className="flex items-center gap-2 rounded-md border border-correct/40 bg-paper px-4 py-3 font-medium text-correct"><Icon name="check" size={20} />{aiNotice}</p>
+                )}
+              </div>
+            </div>
+          )}
           <Field label="English meaning">
             <input className={input} value={form.english} onChange={(e) => set("english", e.target.value)} required placeholder="e.g. experience" />
           </Field>

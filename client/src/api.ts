@@ -93,6 +93,17 @@ export type WordInput = {
   imageCreditUrl?: string | null;
 };
 
+/** What POST /words/suggest returns: Claude's corrected word and filled-in fields (nothing is saved). */
+export type WordSuggestion = {
+  german: string;
+  partOfSpeech: WordInput["partOfSpeech"];
+  article: Article;
+  english: string;
+  sentenceDe: string;
+  sentenceEn: string;
+  topic: string;
+};
+
 export interface AuthUser {
   id: number;
   username: string;
@@ -173,6 +184,8 @@ export const api = {
   word: (id: number) => request<Word>(`/words/${id}`),
   topics: () => request<string[]>("/topics"),
   createWord: (body: WordInput) => post<Word>("/words", body),
+  /** Sends the whole form; the server decides which values count as the learner's choices. */
+  suggestWord: (body: Partial<WordInput> & { german: string }) => post<WordSuggestion>("/words/suggest", body),
   updateWord: (id: number, body: Partial<WordInput>) =>
     request<Word>(`/words/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
   deleteWord: (id: number) => request<void>(`/words/${id}`, { method: "DELETE" }),

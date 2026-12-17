@@ -36,3 +36,6 @@ services:
         sync: false
       - key: UNSPLASH_ACCESS_KEY
         sync: false
+      # Claude API key for "Fill in with AI" on the add-word form (optional; without it the button answers 503).
+      - key: ANTHROPIC_API_KEY
+        sync: false

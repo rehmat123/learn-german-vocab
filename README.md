@@ -118,8 +118,8 @@ free). Render's free plan blocks SMTP ports, so email goes through **Brevo's HTT
    already has accounts or words. Remove the two lines from `server/.env` afterwards, so local dev uses SQLite again.
 3. **Brevo:** create an API key (SMTP & API → API Keys) and verify a sender address.
 4. **Render:** New → Blueprint → pick this GitHub repository. Fill in the secrets it asks for:
-   `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `BREVO_API_KEY`, `MAIL_FROM`, `UNSPLASH_ACCESS_KEY`, and `APP_URL`
-   (your `https://<name>.onrender.com` address).
+   `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `BREVO_API_KEY`, `MAIL_FROM`, `UNSPLASH_ACCESS_KEY`, `APP_URL`
+   (your `https://<name>.onrender.com` address), and optionally `ANTHROPIC_API_KEY` (see "AI autofill").
 
 The free instance sleeps after 15 minutes without visitors; the first request after that takes 30–60 s.
 Rate limits are kept in memory, so they reset when the instance restarts.
@@ -129,6 +129,15 @@ Rate limits are kept in memory, so they reset when the instance restarts.
 2. Put it in `server/.env` as `UNSPLASH_ACCESS_KEY="..."`, then restart `npm run dev`.
 
 Each word's photo is looked up once and then cached in the database. Until you add a key, the cards show the word as a placeholder. To change a word's photo, go to My Words → tap the word → Change picture. You can also paste your own image URL there.
+
+### AI autofill (Claude)
+On **Add a word**, type a German word (typos are fine, e.g. "Erfarung") and tap **Fill in with AI**. The server asks
+Claude for the corrected spelling, type, article, English meaning, an example sentence with its translation, and a topic.
+Only fields you haven't filled or chosen are filled in; nothing is saved until you press **Add word**.
+1. Put a Claude API key in `server/.env` as `ANTHROPIC_API_KEY="..."` (on Render: in the dashboard), then restart.
+2. The key stays on the server. Each tap is one paid request, so every account gets at most 30 AI fills per hour.
+
+Without a key the button shows "AI autofill isn't set up on this server." and the form works as before.
 
 ### On your phone
 Your phone needs to be on the same Wi-Fi as your laptop.

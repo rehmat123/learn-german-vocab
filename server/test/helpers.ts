@@ -1,6 +1,7 @@
 import request from "supertest";
 import { app } from "../src/app.js";
 import { prisma } from "../src/db.js";
+import { setAiClient } from "../src/lib/ai.js";
 import { hashPassword } from "../src/lib/auth.js";
 import { loadSeedRows } from "../src/lib/catalog.js";
 import type { MailerMode, PasswordResetMessage } from "../src/lib/mailer.js";
@@ -43,6 +44,7 @@ export async function resetDb() {
   rateLimit.reset();
   fakeMailer.sent.length = 0;
   fakeMailer.mode = "smtp";
+  setAiClient(undefined);
 }
 
 /**

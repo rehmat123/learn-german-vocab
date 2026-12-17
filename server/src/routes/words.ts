@@ -5,6 +5,13 @@ import { prisma } from "../db.js";
 import { getAuth } from "../lib/auth.js";
 import { ensureImage, toDto, wordKey } from "../lib/words.js";
 import { searchImages, unsplashConfigured } from "../lib/unsplash.js";
+import { AiNotConfiguredError, DEFAULT_TOPIC, suggestWord } from "../lib/ai.js";
+import { hit, HOUR, release, TooManyRequestsError } from "../lib/rateLimit.js";
+
+/** Each AI fill is a paid request; limit confirmed by the user. */
+const AI_PER_USER_PER_HOUR = 30;
+/** Enough existing topics for Claude to reuse one without bloating the prompt. */
+const MAX_TOPICS_IN_PROMPT = 50;
 
 export const wordsRouter = Router();
 
@@ -61,7 +68,7 @@ const wordInput = z.object({
   article: article.default(null),
   english: z.string().trim().min(1),
   partOfSpeech: z.enum(["noun", "verb", "adjective", "other"]),
-  topic: z.string().trim().min(1).default("my words"),
+  topic: z.string().trim().min(1).default(DEFAULT_TOPIC),
   sentenceDe: z.string().trim().min(1),
   sentenceEn: z.string().trim().min(1),
   imageQuery: z.string().trim().optional(),
@@ -82,6 +89,39 @@ wordsRouter.post("/words", async (req, res) => {
     include: { progress: true },
   });
   res.status(201).json(toDto(word));
+});
+
+const suggestInput = z.object({
+  german: z.string().trim().min(1).max(60),
+  // null (web form) and missing (apps) both mean "not chosen".
+  article: article.optional(),
+  english: z.string().trim().max(300).optional(),
+  partOfSpeech: z.enum(["noun", "verb", "adjective", "other"]).optional(),
+  topic: z.string().trim().max(300).optional(),
+  sentenceDe: z.string().trim().max(300).optional(),
+  sentenceEn: z.string().trim().max(300).optional(),
+});
+
+/** AI suggestion for the add-word form. Saves nothing; the learner checks the values and then POSTs /words. */
+wordsRouter.post("/words/suggest", async (req, res) => {
+  const { userId } = getAuth(req);
+  const body = suggestInput.parse(req.body);
+  const key = `ai:user:${userId}`;
+  if (!hit(key, AI_PER_USER_PER_HOUR, HOUR)) throw new TooManyRequestsError("Too many AI requests. Please wait a while.");
+  const rows = await prisma.word.findMany({
+    where: { userId },
+    select: { topic: true },
+    distinct: ["topic"],
+    orderBy: { topic: "asc" },
+    take: MAX_TOPICS_IN_PROMPT,
+  });
+  try {
+    res.json(await suggestWord(body, rows.map((r) => r.topic)));
+  } catch (err) {
+    // A server without a key never reaches Claude, so it should not use up the learner's quota.
+    if (err instanceof AiNotConfiguredError) release(key);
+    throw err;
+  }
 });
 
 wordsRouter.patch("/words/:id", async (req, res) => {

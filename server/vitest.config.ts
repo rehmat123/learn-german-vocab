@@ -11,6 +11,8 @@ export default defineConfig({
       SMTP_HOST: "",
       MAIL_FROM: "",
       BREVO_API_KEY: "",
+      // Never the paid Claude API: tests inject a fake client with setAiClient().
+      ANTHROPIC_API_KEY: "",
       // Never the live database: set (empty) here, so dotenv cannot fill them in from server/.env, because
       // dotenv does not override variables that already exist. db.ts also refuses Turso when NODE_ENV=test.
       TURSO_DATABASE_URL: "",

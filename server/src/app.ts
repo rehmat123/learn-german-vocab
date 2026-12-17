@@ -5,6 +5,7 @@ import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { ZodError } from "zod";
 import { serveClient } from "./clientStatic.js";
+import { AiError } from "./lib/ai.js";
 import { requireAuth } from "./lib/auth.js";
 import { TooManyRequestsError } from "./lib/rateLimit.js";
 import { authRouter } from "./routes/auth.js";
@@ -52,6 +53,7 @@ const onError: ErrorRequestHandler = (err, _req, res, _next) => {
     return res.status(400).json({ error: msg, issues: err.issues });
   }
   if (err instanceof TooManyRequestsError) return res.status(429).json({ error: err.message });
+  if (err instanceof AiError) return res.status(err.status).json({ error: err.message });
   if (err?.code === "P2002") {
     const target = uniqueTarget(err);
     if (target.includes("username")) return res.status(409).json({ error: "That username is taken" });
